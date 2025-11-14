@@ -1,0 +1,201 @@
+{% extends "clubhome/base.html" %}
+
+{% block content %}
+<style>
+    .form-container {
+        max-width: 600px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+    }
+    
+    .form-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 2.5rem 2rem;
+        text-align: center;
+    }
+    
+    .form-header h2 {
+        margin: 0;
+        font-weight: 700;
+        font-size: 1.8rem;
+    }
+    
+    .form-header p {
+        margin: 0.5rem 0 0 0;
+        opacity: 0.95;
+        font-size: 0.95rem;
+    }
+    
+    .form-body {
+        padding: 2rem;
+    }
+    
+    .form-body form p {
+        margin-bottom: 1.5rem;
+    }
+    
+    .form-body label {
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 0.5rem;
+        display: block;
+        font-size: 0.95rem;
+    }
+    
+    .form-body input[type="text"],
+    .form-body input[type="email"],
+    .form-body input[type="password"],
+    .form-body input[type="number"],
+    .form-body input[type="tel"],
+    .form-body input[type="date"],
+    .form-body textarea,
+    .form-body select {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        border: 2px solid #e2e8f0;
+        border-radius: 8px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        background-color: #f8fafc;
+    }
+    
+    .form-body input:focus,
+    .form-body textarea:focus,
+    .form-body select:focus {
+        outline: none;
+        border-color: #667eea;
+        background-color: white;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+    
+    .form-body textarea {
+        resize: vertical;
+        min-height: 100px;
+    }
+    
+    .helptext {
+        font-size: 0.85rem;
+        color: #718096;
+        margin-top: 0.25rem;
+        display: block;
+    }
+    
+    .errorlist {
+        list-style: none;
+        padding: 0;
+        margin: 0.5rem 0 0 0;
+    }
+    
+    .errorlist li {
+        color: #e53e3e;
+        font-size: 0.875rem;
+        margin-top: 0.25rem;
+    }
+    
+    .submit-btn {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        padding: 1rem;
+        font-size: 1.1rem;
+        font-weight: 600;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+    
+    .submit-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+    }
+    
+    .login-link {
+        text-align: center;
+        padding: 1.5rem 2rem;
+        background-color: #f8fafc;
+        border-top: 1px solid #e2e8f0;
+    }
+    
+    .login-link a {
+        color: #667eea;
+        text-decoration: none;
+        font-weight: 600;
+        transition: color 0.3s ease;
+    }
+    
+    .login-link a:hover {
+        color: #764ba2;
+        text-decoration: underline;
+    }
+    
+    .required-field::after {
+        content: " *";
+        color: #e53e3e;
+    }
+    
+    @media (max-width: 768px) {
+        .form-container {
+            margin: 0 1rem;
+            border-radius: 12px;
+        }
+        
+        .form-header {
+            padding: 2rem 1.5rem;
+        }
+        
+        .form-header h2 {
+            font-size: 1.5rem;
+        }
+        
+        .form-body {
+            padding: 1.5rem;
+        }
+    }
+</style>
+
+<div class="form-container">
+    <div class="form-header">
+        <h2>🎯 Club Membership Application</h2>
+        <p>Join United Thazhapra - Be part of something amazing!</p>
+    </div>
+
+    <div class="form-body">
+        <form method="POST" enctype="multipart/form-data" class="mt-3 p-3 border rounded shadow-sm">
+            {% csrf_token %}
+            
+            {% for field in form %}
+                <p>
+                    <label for="{{ field.id_for_label }}" 
+                           {% if field.field.required %}class="required-field"{% endif %}>
+                        {{ field.label }}
+                    </label>
+                    {{ field }}
+                    
+                    {% if field.help_text %}
+                        <small class="helptext">{{ field.help_text }}</small>
+                    {% endif %}
+                    
+                    {% if field.errors %}
+                        <ul class="errorlist">
+                            {% for error in field.errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                </p>
+            {% endfor %}
+
+            <button type="submit" class="btn btn-primary submit-btn w-100 mt-3">
+                🚀 Submit Application
+            </button>
+        </form>
+    </div>
+
+    <div class="login-link">
+        <p class="mb-0">Already applied? <a href="{% url 'login' %}">Login here →</a></p>
+    </div>
+</div>
+{% endblock %}

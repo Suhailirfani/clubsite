@@ -1,0 +1,68 @@
+{% extends "clubhome/base.html" %}
+
+{% block content %}
+
+<div class="d-flex justify-content-center mt-4">
+    <div class="card shadow-lg p-4" style="max-width: 650px; width: 100%; border-radius: 15px;">
+
+        <!-- PHOTO + NAME -->
+        <div class="text-center mb-3">
+            {% if member.application.photo %}
+                <img src="{{ member.application.photo.url }}" 
+                     class="rounded-circle shadow-sm"
+                     width="140" height="140" style="object-fit: cover;">
+            {% else %}
+                <img src="https://cdn-icons-png.flaticon.com/512/149/149071.png"
+                     class="rounded-circle shadow-sm"
+                     width="140" height="140">
+            {% endif %}
+        </div>
+
+        <h3 class="text-center fw-bold">{{ member.user.first_name }}</h3>
+
+        <p class="text-center text-muted">
+            Member ID: <strong>{{ member.member_id }}</strong>
+        </p>
+
+        <hr>
+
+        <!-- DETAILS -->
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <strong>Email:</strong><br>
+                {{ member.user.email }}
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <strong>Phone:</strong><br>
+                {{ member.application.phone }}
+            </div>
+
+            <div class="col-md-12 mb-3">
+                <strong>Address:</strong><br>
+                {{ member.application.address }}
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <strong>Joined On:</strong><br>
+                {{ member.joined_at|date:"d M Y" }}
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <strong>Status:</strong><br>
+                <span class="badge bg-success">Active Member</span>
+            </div>
+        </div>
+
+        <hr>
+
+        <div class="text-center">
+            <a href="{% url 'member_dashboard' %}" class="btn btn-primary w-50">
+                Back to Dashboard
+            </a>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

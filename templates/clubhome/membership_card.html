@@ -1,0 +1,49 @@
+{% extends "clubhome/base.html" %}
+
+{% block content %}
+
+<div class="d-flex justify-content-center mt-4">
+    <div class="card shadow-lg p-4"
+         style="max-width: 450px; width: 100%; border-radius: 20px; background: #f8f9fa;">
+
+        <h4 class="text-center fw-bold mb-3">Club Membership Card</h4>
+
+        <div class="text-center mb-3">
+            {% if member.application.photo %}
+                <img src="{{ member.application.photo.url }}"
+                     class="rounded-circle shadow"
+                     width="130" height="130"
+                     style="object-fit: cover;">
+            {% else %}
+                <img src="https://cdn-icons-png.flaticon.com/512/149/149071.png"
+                     class="rounded-circle shadow"
+                     width="130" height="130">
+            {% endif %}
+        </div>
+
+        <h5 class="text-center fw-bold">{{ member.user.first_name|upper }}</h5>
+        <p class="text-center text-muted">{{ member.member_id }}</p>
+
+        <hr>
+
+        <p><strong>Email:</strong> {{ member.user.email }}</p>
+        <p><strong>Phone:</strong> {{ member.application.phone }}</p>
+        <p><strong>Address:</strong> {{ member.application.address }}</p>
+        <p><strong>Joined:</strong> {{ member.joined_at|date:"d M Y" }}</p>
+
+        <hr>
+
+        <div class="text-center">
+            <span class="badge bg-success px-3 py-2">ACTIVE MEMBER</span>
+        </div>
+
+        <hr>
+
+        <button class="btn btn-outline-primary w-100"
+                onclick="window.print()">
+            Download / Print Card
+        </button>
+    </div>
+</div>
+
+{% endblock %}

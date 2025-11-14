@@ -1,0 +1,92 @@
+{% extends "clubhome/base.html" %}
+
+{% block content %}
+<style>
+    .dashboard-card {
+        max-width: 650px;
+        margin: 20px auto;
+        background: white;
+        border-radius: 20px;
+        padding: 2rem;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.08);
+    }
+
+    .profile-photo {
+        width: 130px;
+        height: 130px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 5px solid #dfe3f0;
+    }
+
+    .menu-btn {
+        border-radius: 12px;
+        font-size: 1rem;
+        padding: 0.75rem;
+        font-weight: 600;
+        transition: 0.2s ease;
+    }
+
+    .menu-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    }
+
+    .badge-status {
+        font-size: 0.9rem;
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+    }
+</style>
+
+<div class="dashboard-card text-center">
+
+    <!-- Profile Image -->
+    {% if member.application.photo %}
+        <img src="{{ member.application.photo.url }}" class="profile-photo shadow-sm mb-3">
+    {% else %}
+        <img src="https://cdn-icons-png.flaticon.com/512/149/149071.png"
+             class="profile-photo shadow-sm mb-3">
+    {% endif %}
+
+    <!-- Name -->
+    <h3 class="fw-bold mb-0">{{ member.user.first_name }}</h3>
+
+    <!-- Member ID -->
+    <p class="text-muted mb-2" style="font-size: 1rem;">
+        Membership ID: <strong>{{ member.member_id }}</strong>
+    </p>
+
+    <hr>
+
+    <!-- Status -->
+    <p>
+        <strong>Status: </strong>
+        <span class="badge bg-success badge-status">Active Member</span>
+    </p>
+
+    <hr>
+
+    <!-- Buttons -->
+    <div class="d-grid gap-3">
+
+        <a href="{% url 'membership_card' %}"
+           class="btn btn-outline-primary menu-btn">
+            🎫 View Membership Card
+        </a>
+
+        <a href="{% url 'profile_view' %}"
+           class="btn btn-outline-secondary menu-btn">
+            👤 View Profile
+        </a>
+
+        <a href="{% url 'logout' %}"
+           class="btn btn-danger menu-btn">
+            🚪 Logout
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}
