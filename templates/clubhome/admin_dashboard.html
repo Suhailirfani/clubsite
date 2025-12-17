@@ -35,9 +35,9 @@
     </div>
     <div class="col-md-3">
         <div class="card shadow-sm p-3 text-center border-0" style="border-radius: 15px;">
-                <a href="{% url 'applications' %}" class="fw-bold text-secondary">
-                    📋 View Applications
-                </a>
+            <a href="{% url 'applications' %}" class="fw-bold text-secondary">
+                📋 View Applications
+            </a>
         </div>
     </div>
 
@@ -53,7 +53,7 @@
         <thead class="table-light">
             <tr>
                 <th>Name</th>
-                <th>Email</th>
+                <th>Phone</th>
                 <th>Submitted</th>
                 <th>Status</th>
                 <th>View</th>
@@ -64,20 +64,19 @@
             {% for app in recent_apps %}
             <tr>
                 <td>{{ app.full_name }}</td>
-                <td>{{ app.email }}</td>
+                <td>{{ app.phone }}</td>
                 <td>{{ app.submitted_at|date:"d M Y" }}</td>
                 <td>
                     {% if app.is_approved %}
-                        <span class="badge bg-success">Approved</span>
+                    <span class="badge bg-success">Approved</span>
                     {% elif app.payment_status %}
-                        <span class="badge bg-info text-dark">Payment Verified</span>
+                    <span class="badge bg-info text-dark">Payment Verified</span>
                     {% else %}
-                        <span class="badge bg-warning text-dark">Pending</span>
+                    <span class="badge bg-warning text-dark">Pending</span>
                     {% endif %}
                 </td>
                 <td>
-                    <a class="btn btn-sm btn-outline-primary"
-                       href="{% url 'admin_application_detail' app.pk %}">
+                    <a class="btn btn-sm btn-outline-primary" href="{% url 'admin_application_detail' app.pk %}">
                         Open
                     </a>
                 </td>

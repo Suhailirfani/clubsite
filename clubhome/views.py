@@ -23,6 +23,10 @@ def apply(request):
     if request.method == "POST":
         form = MembershipApplicationForm(request.POST, request.FILES)
         if form.is_valid():
+            if request.POST.get("blood") != "OTHER":
+                request.POST._mutable = True
+                request.POST["other_blood"] = ""
+                request.POST._mutable = False
             form.save()
             return redirect("apply_success")
     else:
@@ -171,3 +175,73 @@ def admin_membership_card(request, pk):
     # pk is MembershipApplication ID or Member ID?
     member = Member.objects.get(pk=pk)
     return render(request, "clubhome/membership_card.html", {"member": member})
+
+from reportlab.pdfgen import canvas
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.units import cm
+from django.http import HttpResponse
+from django.contrib.admin.views.decorators import staff_member_required
+from .models import MembershipApplication
+
+
+def generate_applications_pdf(queryset, title):
+    # Create PDF response
+    response = HttpResponse(content_type='application/pdf')
+    response['Content-Disposition'] = f'attachment; filename="{title}.pdf"'
+
+    p = canvas.Canvas(response, pagesize=A4)
+    width, height = A4
+
+    # Title
+    p.setFont("Helvetica-Bold", 16)
+    p.drawString(2 * cm, height - 2 * cm, f"United Thazhapra – {title}")
+
+    # Table headers
+    p.setFont("Helvetica-Bold", 12)
+    y = height - 3.5 * cm
+
+    p.drawString(1.5 * cm, y, "SL")
+    p.drawString(3 * cm, y, "Name")
+    p.drawString(8.5 * cm, y, "Phone")
+    p.drawString(12 * cm, y, "Status")
+
+    p.setFont("Helvetica", 11)
+    y -= 0.8 * cm
+    sl = 1
+
+    for app in queryset:
+        if y < 2 * cm:  # New page
+            p.showPage()
+            y = height - 2 * cm
+            p.setFont("Helvetica", 11)
+
+        status = "Approved" if app.is_approved else "Pending"
+
+        p.drawString(1.5 * cm, y, str(sl))
+        p.drawString(3 * cm, y, app.full_name)
+        p.drawString(8.5 * cm, y, app.phone)
+        p.drawString(12 * cm, y, status)
+
+        y -= 0.7 * cm
+        sl += 1
+
+    p.showPage()
+    p.save()
+    return response
+
+@staff_member_required
+def pdf_all_applications(request):
+    apps = MembershipApplication.objects.all().order_by("submitted_at")
+    return generate_applications_pdf(apps, "All_Applications")
+
+
+@staff_member_required
+def pdf_approved_applications(request):
+    apps = MembershipApplication.objects.filter(is_approved=True).order_by("submitted_at")
+    return generate_applications_pdf(apps, "Approved_Applications")
+
+
+@staff_member_required
+def pdf_pending_applications(request):
+    apps = MembershipApplication.objects.filter(is_approved=False).order_by("submitted_at")
+    return generate_applications_pdf(apps, "Pending_Applications")

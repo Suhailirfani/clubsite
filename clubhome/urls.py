@@ -18,6 +18,9 @@ urlpatterns = [
     path("membership-card/", views.membership_card, name="membership_card"),
     path("membership-card/<int:pk>/", views.admin_membership_card, name="admin_membership_card"),  # admin
     path('member/profile/', views.profile_view, name='profile_view'),
-    
+    path("pdf/applications/", views.pdf_all_applications, name="pdf_all_applications"),
+    path("pdf/applications/approved/", views.pdf_approved_applications, name="pdf_approved_applications"),
+    path("pdf/applications/pending/", views.pdf_pending_applications, name="pdf_pending_applications"),
+
 
 ]+ static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

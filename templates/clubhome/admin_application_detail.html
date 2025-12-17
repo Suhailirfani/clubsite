@@ -6,28 +6,37 @@
     <h3 class="mb-3">{{ app.full_name }}</h3>
 
     {% if app.photo %}
-        <img src="{{ app.photo.url }}" class="img-thumbnail mb-3" width="180">
+    <img src="{{ app.photo.url }}" class="img-thumbnail mb-3" width="180">
     {% endif %}
 
-    <p><strong>Email:</strong> {{ app.email }}</p>
     <p><strong>Phone:</strong> {{ app.phone }}</p>
     <p><strong>Address:</strong> {{ app.address }}</p>
+    <p><strong>Education: </strong> &nbsp;{{app.education}} </p>
+    <p><strong>Blood Group:</strong>&nbsp;{{app.blood}} </p>
+    <p>
+        <strong>TPL Participation:</strong>
+        {% if app.participate_in_tpl %}
+        <span class="badge bg-info">⚽ Yes, Interested</span>
+        {% else %}
+        <span class="badge bg-light text-dark">No</span>
+        {% endif %}
+    </p>
 
     <p>
         <strong>Payment:</strong>
         {% if app.payment_status %}
-            <span class="badge bg-success">Verified</span>
+        <span class="badge bg-success">Verified</span>
         {% else %}
-            <span class="badge bg-warning text-dark">Pending</span>
+        <span class="badge bg-warning text-dark">Pending</span>
         {% endif %}
     </p>
 
     <p>
         <strong>Approval:</strong>
         {% if app.is_approved %}
-            <span class="badge bg-success">Approved</span>
+        <span class="badge bg-success">Approved</span>
         {% else %}
-            <span class="badge bg-secondary">Not Approved</span>
+        <span class="badge bg-secondary">Not Approved</span>
         {% endif %}
     </p>
 
@@ -38,13 +47,13 @@
         {% csrf_token %}
 
         <div class="d-flex flex-wrap gap-2">
-            <button class="btn btn-success" name="action" value="verify_payment"
-                {% if app.payment_status %}disabled{% endif %}>
+            <button class="btn btn-success" name="action" value="verify_payment" {% if app.payment_status %}disabled{%
+                endif %}>
                 Verify Payment
             </button>
 
-            <button class="btn btn-primary" name="action" value="approve"
-                {% if not app.payment_status or app.is_approved %}disabled{% endif %}>
+            <button class="btn btn-primary" name="action" value="approve" {% if not app.payment_status or
+                app.is_approved %}disabled{% endif %}>
                 Approve Membership
             </button>
 
@@ -58,12 +67,11 @@
             <textarea name="remarks" class="form-control" rows="3"></textarea>
         </div>
     </form>
-{% if app.is_approved and app.member %}
-    <a href="{% url 'admin_membership_card' app.member.pk %}"
-       class="btn btn-outline-success mt-3">
-       View Membership Card
+    {% if app.is_approved and app.member %}
+    <a href="{% url 'admin_membership_card' app.member.pk %}" class="btn btn-outline-success mt-3">
+        View Membership Card
     </a>
-{% endif %}
+    {% endif %}
 
 </div>
 {% endblock %}

@@ -7,9 +7,9 @@ from .models import MembershipApplication, Member
 
 @admin.register(MembershipApplication)
 class MembershipApplicationAdmin(admin.ModelAdmin):
-    list_display = ('full_name', 'email', 'phone', 'submitted_at', 'payment_status', 'is_verified_by_admin', 'is_approved')
-    list_filter = ('payment_status', 'is_verified_by_admin', 'is_approved')
-    search_fields = ('full_name', 'email', 'phone')
+    list_display = ('full_name', 'date_of_birth', 'phone', 'submitted_at', 'participate_in_tpl', 'payment_status', 'is_verified_by_admin', 'is_approved')
+    list_filter = ('payment_status', 'is_verified_by_admin', 'is_approved', 'participate_in_tpl')
+    search_fields = ('full_name', 'phone')
 
 
 
