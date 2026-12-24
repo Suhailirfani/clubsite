@@ -37,4 +37,11 @@ urlpatterns = [
     path("tpl/admin/excel/", views.tpl_export_excel, name="tpl_export_excel"),
     path("tpl/admin/delete/<int:pk>/", views.tpl_delete_player, name="tpl_delete_player"),
 
+    # Admin CRUD for Landing Page Hero Copy Contents
+    path("admin-hero/", views.admin_hero_list, name="admin_hero_list"),
+    path("admin-hero/create/", views.admin_hero_create, name="admin_hero_create"),
+    path("admin-hero/edit/<int:pk>/", views.admin_hero_edit, name="admin_hero_edit"),
+    path("admin-hero/activate/<int:pk>/", views.admin_hero_activate, name="admin_hero_activate"),
+    path("admin-hero/delete/<int:pk>/", views.admin_hero_delete, name="admin_hero_delete"),
+
 ]+ static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

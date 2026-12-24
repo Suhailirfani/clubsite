@@ -1,0 +1,259 @@
+{% extends "clubhome/base.html" %}
+
+{% block content %}
+<style>
+    .live-hero-preview {
+        background: radial-gradient(circle at 85% 20%, rgba(255, 230, 0, 0.2), transparent 45%),
+                    linear-gradient(135deg, #090a10 0%, #111528 100%);
+        color: #f6f6f2;
+        border-radius: 18px;
+        padding: 1.6rem 1.8rem;
+        border: 1px solid rgba(255, 230, 0, 0.35);
+    }
+    .live-hero-title {
+        font-size: clamp(1.8rem, 4vw, 2.75rem);
+        font-weight: 900;
+        line-height: 0.96;
+        margin: 0.55rem 0;
+    }
+    .live-hero-accent {
+        color: #FFE600;
+        font-style: italic;
+        font-family: Georgia, serif;
+        font-weight: 400;
+    }
+    .ut-dark-form .form-control {
+        background: rgba(7, 7, 11, 0.85);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        color: #fff;
+        border-radius: 10px;
+    }
+    .ut-dark-form .form-control:focus {
+        background: rgba(7, 7, 11, 0.95);
+        border-color: var(--ut-volt);
+        color: #fff;
+        box-shadow: 0 0 0 3px rgba(255, 230, 0, 0.16);
+    }
+    .ut-dark-form .form-label { color: #d1d5db; }
+    .ut-dark-form h5 { color: var(--ut-volt); font-family: var(--ut-display); font-size: 1.4rem; text-transform: uppercase; border-color: var(--ut-border) !important; }
+</style>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h2 class="fw-bold mb-1" style="font-family: var(--ut-display); font-size: 2.3rem; text-transform: uppercase;">{{ mode }} Hero Copy Content</h2>
+        <p class="mb-0" style="color: var(--ut-muted);">Changes reflect immediately on the landing page when set as Active / Live.</p>
+    </div>
+    <a href="{% url 'admin_hero_list' %}" class="btn ut-btn-ghost px-3">← Back to Hero Presets</a>
+</div>
+
+<!-- REAL-TIME LIVE PREVIEW -->
+<div class="live-hero-preview mb-4 shadow-sm">
+    <div class="small text-uppercase mb-2" style="letter-spacing: 0.12em; color: #FFE600; font-family: monospace;">
+        ● Live Hero Copy Preview
+    </div>
+    <div class="small mb-2" style="font-family: monospace; color: #cbd5e1;">
+        <span id="pvEyebrow"></span> // <span id="pvReg"></span>
+    </div>
+    <div class="fw-bold mb-1" style="color: #FFE600;">
+        <span id="pvMl"></span>
+        <span class="text-secondary fw-normal ms-2" id="pvLoc"></span>
+    </div>
+    <div class="live-hero-title">
+        <span id="pvLine1"></span><br>
+        <span id="pvLine2"></span> <span class="live-hero-accent" id="pvAccent"></span>
+    </div>
+    <p class="mb-3" style="color: #cbd5e1; max-width: 680px;">
+        <span id="pvDesc"></span> <strong class="text-white" id="pvTags"></strong>
+    </p>
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <span class="btn btn-sm btn-warning fw-bold rounded-pill px-3" id="pvCta1"></span>
+        <span class="btn btn-sm btn-outline-light rounded-pill px-3" id="pvCta2"></span>
+    </div>
+    <div class="row g-2 pt-2 border-top border-secondary text-center text-md-start">
+        <div class="col-6 col-md-3">
+            <div class="fw-bold fs-5 text-warning" id="pvM1V"></div>
+            <div class="small text-secondary" id="pvM1L"></div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="fw-bold fs-5 text-warning" id="pvM2V"></div>
+            <div class="small text-secondary" id="pvM2L"></div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="fw-bold fs-5 text-warning" id="pvM3V"></div>
+            <div class="small text-secondary" id="pvM3L"></div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="fw-bold fs-5 text-warning" id="pvM4V"></div>
+            <div class="small text-secondary" id="pvM4L"></div>
+        </div>
+    </div>
+</div>
+
+<!-- HERO COPY FORM -->
+<form method="POST" class="ut-card ut-dark-form shadow-sm p-4">
+    {% csrf_token %}
+
+    {% if form.errors %}
+        <div class="alert alert-danger">Please review the highlighted fields below.</div>
+    {% endif %}
+
+    <!-- Section 1: Preset & Live Toggle -->
+    <h5 class="fw-bold border-bottom pb-2 mb-3">1. Preset &amp; Status</h5>
+    <div class="row g-3 mb-4 align-items-center">
+        <div class="col-md-8">
+            <label class="form-label fw-semibold" for="id_title_label">Preset Name (Admin Label)</label>
+            {{ form.title_label }}
+            {{ form.title_label.errors }}
+        </div>
+        <div class="col-md-4 pt-md-4">
+            <div class="form-check form-switch">
+                {{ form.is_active }}
+                <label class="form-check-label fw-bold" for="id_is_active">Set Active (Live on Landing Page)</label>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 2: Eyebrow & Malayalam Identity -->
+    <h5 class="fw-bold border-bottom pb-2 mb-3">2. Top Eyebrow &amp; Club Identity</h5>
+    <div class="row g-3 mb-4">
+        <div class="col-md-6">
+            <label class="form-label fw-semibold" for="id_eyebrow_badge">Eyebrow Badge</label>
+            {{ form.eyebrow_badge }}
+        </div>
+        <div class="col-md-6">
+            <label class="form-label fw-semibold" for="id_reg_number">Registration Number</label>
+            {{ form.reg_number }}
+        </div>
+        <div class="col-md-6">
+            <label class="form-label fw-semibold" for="id_malayalam_tag">Malayalam Tag</label>
+            {{ form.malayalam_tag }}
+        </div>
+        <div class="col-md-6">
+            <label class="form-label fw-semibold" for="id_location_text">Location Line</label>
+            {{ form.location_text }}
+        </div>
+    </div>
+
+    <!-- Section 3: Main Headline & Description -->
+    <h5 class="fw-bold border-bottom pb-2 mb-3">3. Hero Headline &amp; Copy</h5>
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <label class="form-label fw-semibold" for="id_headline_line_1">Headline Line 1</label>
+            {{ form.headline_line_1 }}
+        </div>
+        <div class="col-md-4">
+            <label class="form-label fw-semibold" for="id_headline_line_2">Headline Line 2</label>
+            {{ form.headline_line_2 }}
+        </div>
+        <div class="col-md-4">
+            <label class="form-label fw-semibold" for="id_headline_accent_word">Accent Italic Word (Gold)</label>
+            {{ form.headline_accent_word }}
+        </div>
+        <div class="col-12">
+            <label class="form-label fw-semibold" for="id_description">Hero Description Paragraph</label>
+            {{ form.description }}
+        </div>
+        <div class="col-12">
+            <label class="form-label fw-semibold" for="id_hashtags">Hashtags / Motto</label>
+            {{ form.hashtags }}
+        </div>
+    </div>
+
+    <!-- Section 4: CTA Buttons -->
+    <h5 class="fw-bold border-bottom pb-2 mb-3">4. Hero Call-To-Action Buttons</h5>
+    <div class="row g-3 mb-4">
+        <div class="col-md-6">
+            <label class="form-label fw-semibold" for="id_primary_cta_text">Primary Button Text</label>
+            {{ form.primary_cta_text }}
+        </div>
+        <div class="col-md-6">
+            <label class="form-label fw-semibold" for="id_primary_cta_url">Primary Button URL</label>
+            {{ form.primary_cta_url }}
+        </div>
+        <div class="col-md-6">
+            <label class="form-label fw-semibold" for="id_secondary_cta_text">Secondary Button Text</label>
+            {{ form.secondary_cta_text }}
+        </div>
+        <div class="col-md-6">
+            <label class="form-label fw-semibold" for="id_secondary_cta_url">Secondary Button URL</label>
+            {{ form.secondary_cta_url }}
+        </div>
+    </div>
+
+    <!-- Section 5: 4 Hero Metrics -->
+    <h5 class="fw-bold border-bottom pb-2 mb-3">5. Hero Highlights / Metrics Strip</h5>
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold" for="id_metric_1_value">Metric 1 Value</label>
+            {{ form.metric_1_value }}
+            <label class="form-label small text-muted mt-1" for="id_metric_1_label">Metric 1 Label</label>
+            {{ form.metric_1_label }}
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold" for="id_metric_2_value">Metric 2 Value</label>
+            {{ form.metric_2_value }}
+            <label class="form-label small text-muted mt-1" for="id_metric_2_label">Metric 2 Label</label>
+            {{ form.metric_2_label }}
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold" for="id_metric_3_value">Metric 3 Value</label>
+            {{ form.metric_3_value }}
+            <label class="form-label small text-muted mt-1" for="id_metric_3_label">Metric 3 Label</label>
+            {{ form.metric_3_label }}
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold" for="id_metric_4_value">Metric 4 Value</label>
+            {{ form.metric_4_value }}
+            <label class="form-label small text-muted mt-1" for="id_metric_4_label">Metric 4 Label</label>
+            {{ form.metric_4_label }}
+        </div>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2 justify-content-end pt-3" style="border-top: 1px solid var(--ut-border);">
+        <a href="{% url 'admin_hero_list' %}" class="btn ut-btn-ghost px-3">Cancel</a>
+        <button type="submit" class="btn ut-btn-volt px-4">
+            {% if mode == "Edit" %}Save Changes{% else %}Create Hero Copy{% endif %}
+        </button>
+    </div>
+</form>
+
+<script>
+    (function () {
+        const bindings = [
+            ['id_eyebrow_badge', 'pvEyebrow'],
+            ['id_reg_number', 'pvReg'],
+            ['id_malayalam_tag', 'pvMl'],
+            ['id_location_text', 'pvLoc'],
+            ['id_headline_line_1', 'pvLine1'],
+            ['id_headline_line_2', 'pvLine2'],
+            ['id_headline_accent_word', 'pvAccent'],
+            ['id_description', 'pvDesc'],
+            ['id_hashtags', 'pvTags'],
+            ['id_primary_cta_text', 'pvCta1'],
+            ['id_secondary_cta_text', 'pvCta2'],
+            ['id_metric_1_value', 'pvM1V'],
+            ['id_metric_1_label', 'pvM1L'],
+            ['id_metric_2_value', 'pvM2V'],
+            ['id_metric_2_label', 'pvM2L'],
+            ['id_metric_3_value', 'pvM3V'],
+            ['id_metric_3_label', 'pvM3L'],
+            ['id_metric_4_value', 'pvM4V'],
+            ['id_metric_4_label', 'pvM4L'],
+        ];
+
+        function sync() {
+            bindings.forEach(([inputId, targetId]) => {
+                const inp = document.getElementById(inputId);
+                const out = document.getElementById(targetId);
+                if (inp && out) out.textContent = inp.value;
+            });
+        }
+
+        bindings.forEach(([inputId]) => {
+            const inp = document.getElementById(inputId);
+            if (inp) inp.addEventListener('input', sync);
+        });
+        sync();
+    })();
+</script>
+{% endblock %}

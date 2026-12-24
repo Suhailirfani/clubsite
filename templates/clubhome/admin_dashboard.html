@@ -1,117 +1,492 @@
 {% extends "clubhome/base.html" %}
+{% load static %}
+
+{% block title %}Admin Command Center — United Thazhapra{% endblock %}
 
 {% block content %}
-<h2 class="mb-4">Admin Dashboard</h2>
+<style>
+    .adm-header {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 1.2rem;
+        margin-bottom: 1.8rem;
+        padding-bottom: 1.3rem;
+        border-bottom: 1px solid var(--ut-border);
+    }
 
-<!-- STATS CARDS -->
-<div class="row g-4">
+    .adm-kicker {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        font-family: var(--ut-mono);
+        font-size: 0.72rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--ut-volt);
+        margin-bottom: 0.4rem;
+    }
 
-    <div class="col-md-3">
-        <div class="card shadow-sm p-3 text-center border-0" style="border-radius: 15px;">
-            <h5>Total Applications</h5>
-            <h2 class="fw-bold text-primary">{{ total_apps }}</h2>
+    .adm-title {
+        font-family: var(--ut-display, 'Barlow Condensed', sans-serif);
+        font-size: clamp(2.1rem, 4.5vw, 3.2rem);
+        font-weight: 900;
+        line-height: 0.94;
+        text-transform: uppercase;
+        color: #FFFFFF;
+        margin: 0;
+    }
+
+    .adm-title .serif {
+        font-family: var(--ut-editorial);
+        font-style: italic;
+        font-weight: 400;
+        text-transform: lowercase;
+        color: var(--ut-volt);
+    }
+
+    /* KPI Bento Row */
+    .adm-kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 1rem;
+        margin-bottom: 1.25rem;
+    }
+
+    .adm-kpi {
+        background: linear-gradient(160deg, #14141e 0%, #0c0c12 100%);
+        border: 1px solid var(--ut-border);
+        border-radius: 20px;
+        padding: 1.25rem 1.35rem;
+        position: relative;
+        overflow: hidden;
+        transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+
+    .adm-kpi:hover {
+        transform: translateY(-3px);
+        border-color: rgba(255, 230, 0, 0.38);
+    }
+
+    .adm-kpi-label {
+        font-family: var(--ut-mono);
+        font-size: 0.7rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--ut-muted);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.65rem;
+    }
+
+    .adm-kpi-val {
+        font-family: var(--ut-display);
+        font-size: 2.85rem;
+        font-weight: 900;
+        line-height: 0.95;
+    }
+
+    .kpi-volt { color: var(--ut-volt); }
+    .kpi-green { color: #34d399; }
+    .kpi-amber { color: #fbbf24; }
+    .kpi-blue { color: #60a5fa; }
+
+    /* Club Modules Grid */
+    .adm-modules-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1.15rem;
+        margin-bottom: 2rem;
+    }
+
+    .adm-module {
+        background: linear-gradient(165deg, #151520 0%, #0c0c12 100%);
+        border: 1px solid var(--ut-border);
+        border-radius: 22px;
+        padding: 1.5rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 1.1rem;
+    }
+
+    .adm-module.tpl-accent {
+        border-color: rgba(230, 30, 50, 0.35);
+        background:
+            radial-gradient(circle at 92% 8%, rgba(230, 30, 50, 0.18), transparent 52%),
+            linear-gradient(165deg, #16111c 0%, #0b0b12 100%);
+    }
+
+    .adm-module.hero-accent {
+        border-color: rgba(255, 230, 0, 0.32);
+        background:
+            radial-gradient(circle at 92% 8%, rgba(255, 230, 0, 0.13), transparent 52%),
+            linear-gradient(165deg, #17161a 0%, #0b0b11 100%);
+    }
+
+    .adm-mod-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 0.8rem;
+    }
+
+    .adm-mod-tag {
+        font-family: var(--ut-mono);
+        font-size: 0.68rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--ut-volt);
+    }
+
+    .adm-mod-title {
+        font-family: var(--ut-display);
+        font-size: 1.65rem;
+        font-weight: 900;
+        text-transform: uppercase;
+        line-height: 1;
+        margin: 0.25rem 0 0;
+    }
+
+    .adm-mod-count {
+        font-family: var(--ut-display);
+        font-size: 2.3rem;
+        font-weight: 900;
+        line-height: 0.9;
+        color: var(--ut-volt);
+    }
+
+    .adm-mod-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .adm-mod-btn {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.62rem 0.95rem;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        color: var(--ut-text);
+        font-size: 0.86rem;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+
+    .adm-mod-btn:hover {
+        background: rgba(255, 255, 255, 0.1);
+        border-color: var(--ut-volt);
+        color: var(--ut-volt);
+        transform: translateX(2px);
+    }
+
+    .adm-mod-btn.primary {
+        background: var(--ut-volt);
+        border-color: var(--ut-volt);
+        color: #070709;
+        font-weight: 700;
+    }
+
+    .adm-mod-btn.primary:hover {
+        background: #fff04d;
+        color: #070709;
+    }
+
+    /* Dark Recent Applications Table */
+    .adm-table-card {
+        background: #0f0f16;
+        border: 1px solid var(--ut-border);
+        border-radius: 22px;
+        overflow: hidden;
+    }
+
+    .adm-table-head {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 1.15rem 1.4rem;
+        border-bottom: 1px solid var(--ut-border);
+        background: rgba(255, 255, 255, 0.02);
+    }
+
+    .adm-table-head h4 {
+        font-family: var(--ut-display);
+        font-size: 1.5rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        margin: 0;
+    }
+
+    .adm-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 640px;
+    }
+
+    .adm-table thead th {
+        padding: 0.85rem 1.35rem;
+        font-family: var(--ut-mono);
+        font-size: 0.7rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--ut-volt);
+        background: rgba(5, 5, 9, 0.75);
+        border-bottom: 1px solid var(--ut-border);
+        text-align: left;
+    }
+
+    .adm-table tbody td {
+        padding: 0.92rem 1.35rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        color: var(--ut-text);
+        font-size: 0.92rem;
+    }
+
+    .adm-table tbody tr:hover {
+        background: rgba(255, 255, 255, 0.03);
+    }
+
+    .adm-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.28rem 0.72rem;
+        border-radius: 999px;
+        font-family: var(--ut-mono);
+        font-size: 0.72rem;
+        font-weight: 700;
+    }
+
+    .adm-status.approved {
+        background: rgba(16, 185, 129, 0.15);
+        border: 1px solid rgba(16, 185, 129, 0.45);
+        color: #6ee7b7;
+    }
+
+    .adm-status.verified {
+        background: rgba(14, 165, 255, 0.15);
+        border: 1px solid rgba(14, 165, 255, 0.45);
+        color: #7dd3fc;
+    }
+
+    .adm-status.pending {
+        background: rgba(255, 230, 0, 0.13);
+        border: 1px solid rgba(255, 230, 0, 0.4);
+        color: var(--ut-volt);
+    }
+
+    @media (max-width: 992px) {
+        .adm-kpi-grid { grid-template-columns: repeat(2, 1fr); }
+        .adm-modules-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 576px) {
+        .adm-kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
+        .adm-kpi { padding: 1rem; }
+        .adm-kpi-val { font-size: 2.2rem; }
+    }
+</style>
+
+<!-- COMMAND CENTER HEADER -->
+<div class="adm-header">
+    <div>
+        <div class="adm-kicker">
+            <i class="fa-solid fa-shield-halved"></i> United Thazhapra // Staff Control
         </div>
+        <h1 class="adm-title">Admin <span class="serif">command center.</span></h1>
     </div>
 
-    <div class="col-md-3">
-        <div class="card shadow-sm p-3 text-center border-0" style="border-radius: 15px;">
-            <h5>Approved Members</h5>
-            <h2 class="fw-bold text-success">{{ approved }}</h2>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'tpl_admin_cards' %}" class="btn ut-btn-volt px-3 py-2">
+            <i class="fa-solid fa-file-zipper me-1"></i> Bulk Download TPL Cards
+        </a>
+        <a href="{% url 'admin_hero_list' %}" class="btn ut-btn-ghost px-3 py-2">
+            <i class="fa-solid fa-pen-to-square me-1"></i> Hero Copy CRUD
+        </a>
+        <a href="{% url 'landing' %}" target="_blank" class="btn ut-btn-ghost px-3 py-2">
+            Live Site <i class="fa-solid fa-arrow-up-right-from-square ms-1"></i>
+        </a>
+    </div>
+</div>
+
+<!-- ROW 1: KPI METRICS -->
+<div class="adm-kpi-grid">
+    <div class="adm-kpi">
+        <div class="adm-kpi-label">
+            <span>Total Applications</span>
+            <i class="fa-solid fa-users kpi-volt"></i>
         </div>
+        <div class="adm-kpi-val kpi-volt">{{ total_apps }}</div>
     </div>
 
-    <div class="col-md-3">
-        <div class="card shadow-sm p-3 text-center border-0" style="border-radius: 15px;">
-            <h5>Pending Payment</h5>
-            <h2 class="fw-bold text-warning">{{ pending_payment }}</h2>
+    <div class="adm-kpi">
+        <div class="adm-kpi-label">
+            <span>Approved Members</span>
+            <i class="fa-solid fa-circle-check kpi-green"></i>
         </div>
+        <div class="adm-kpi-val kpi-green">{{ approved }}</div>
     </div>
 
-    <div class="col-md-3">
-        <div class="card shadow-sm p-3 text-center border-0" style="border-radius: 15px;">
-            <h5>Pending Approval</h5>
-            <h2 class="fw-bold text-secondary">{{ pending_approval }}</h2>
+    <div class="adm-kpi">
+        <div class="adm-kpi-label">
+            <span>Pending Payment</span>
+            <i class="fa-solid fa-clock kpi-amber"></i>
         </div>
+        <div class="adm-kpi-val kpi-amber">{{ pending_payment }}</div>
     </div>
-    <div class="col-md-3">
-        <div class="card shadow-sm p-3 text-center border-0" style="border-radius: 15px;">
-            <h5>TPL Season 8 Players</h5>
-            <h2 class="fw-bold text-danger">{{ tpl_players_count }}</h2>
-            <div class="d-flex flex-column gap-1 mt-2">
-                <a href="{% url 'tpl_admin_cards' %}" class="btn btn-sm btn-warning fw-bold">
-                    📦 Bulk Download Player Cards (ZIP)
-                </a>
-                <a href="{% url 'tpl_players_list' %}" class="btn btn-sm btn-outline-dark">
-                    ⚽ TPL Player List Table
-                </a>
-                <a href="{% url 'tpl_export_excel' %}" class="btn btn-sm btn-outline-success">
-                    📊 Export TPL Excel
-                </a>
+
+    <div class="adm-kpi">
+        <div class="adm-kpi-label">
+            <span>Pending Approval</span>
+            <i class="fa-solid fa-hourglass-half kpi-blue"></i>
+        </div>
+        <div class="adm-kpi-val kpi-blue">{{ pending_approval }}</div>
+    </div>
+</div>
+
+<!-- ROW 2: CLUB MODULES BENTO -->
+<div class="adm-modules-grid">
+    <!-- Module 1: TPL Season 8 -->
+    <div class="adm-module tpl-accent">
+        <div class="adm-mod-top">
+            <div>
+                <div class="adm-mod-tag" style="color: #ff8c97;">Season 8 • താര ലേലം</div>
+                <h3 class="adm-mod-title">TPL Players</h3>
             </div>
+            <div class="adm-mod-count" style="color: #ff8c97;">{{ tpl_players_count }}</div>
+        </div>
+        <div class="adm-mod-actions">
+            <a href="{% url 'tpl_admin_cards' %}" class="adm-mod-btn primary">
+                <span><i class="fa-solid fa-file-zipper me-2"></i>Bulk Download Player Cards (ZIP)</span>
+                <i class="fa-solid fa-arrow-right"></i>
+            </a>
+            <a href="{% url 'tpl_players_list' %}" class="adm-mod-btn">
+                <span><i class="fa-solid fa-table-list me-2"></i>TPL Player List Table</span>
+                <i class="fa-solid fa-chevron-right"></i>
+            </a>
+            <a href="{% url 'tpl_export_excel' %}" class="adm-mod-btn">
+                <span><i class="fa-solid fa-file-excel me-2"></i>Export TPL Players Excel</span>
+                <i class="fa-solid fa-download"></i>
+            </a>
         </div>
     </div>
 
-    <div class="col-md-3">
-        <div class="card shadow-sm p-3 text-center border-0" style="border-radius: 15px;">
-            <a href="{% url 'applications' %}" class="fw-bold text-secondary">
-                📋 View Applications
-            </a>
-            <a href="{% url 'blood_donors_list' %}" class="fw-bold text-secondary mt-2">
-                🩸 Blood Donors List
-            </a>
-            <a href="{% url 'tpl_hub' %}" class="fw-bold text-primary mt-2">
-                🏆 TPL Season 8 Portal
-            </a>
-        </div>
-    </div>
-
-</div>
-
-<hr class="my-4">
-
-<!-- RECENT APPLICATIONS -->
-<h4 class="mb-3">Recent Applications</h4>
-
-<div class="card shadow-sm">
-    <table class="table table-hover align-middle mb-0">
-        <thead class="table-light">
-            <tr>
-                <th>Name</th>
-                <th>Phone</th>
-                <th>Submitted</th>
-                <th>Status</th>
-                <th>View</th>
-            </tr>
-        </thead>
-
-        <tbody>
-            {% for app in recent_apps %}
-            <tr>
-                <td>{{ app.full_name }}</td>
-                <td>{{ app.phone }}</td>
-                <td>{{ app.submitted_at|date:"d M Y" }}</td>
-                <td>
-                    {% if app.is_approved %}
-                    <span class="badge bg-success">Approved</span>
-                    {% elif app.payment_status %}
-                    <span class="badge bg-info text-dark">Payment Verified</span>
+    <!-- Module 2: Hero Copy CMS -->
+    <div class="adm-module hero-accent">
+        <div class="adm-mod-top">
+            <div>
+                <div class="adm-mod-tag">Landing Page CMS</div>
+                <h3 class="adm-mod-title">Hero Copy Contents</h3>
+                <div class="small mt-1" style="color: var(--ut-muted);">
+                    {% if active_hero %}
+                        Live: <strong style="color: #fff;">{{ active_hero.title_label }}</strong>
                     {% else %}
-                    <span class="badge bg-warning text-dark">Pending</span>
+                        Using default hero copy
                     {% endif %}
-                </td>
-                <td>
-                    <a class="btn btn-sm btn-outline-primary" href="{% url 'admin_application_detail' app.pk %}">
-                        Open
-                    </a>
-                </td>
-            </tr>
-            {% empty %}
-            <tr>
-                <td colspan="5" class="text-center text-muted py-3">No applications yet.</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+                </div>
+            </div>
+            <div class="adm-mod-count">{{ hero_count }}</div>
+        </div>
+        <div class="adm-mod-actions">
+            <a href="{% url 'admin_hero_list' %}" class="adm-mod-btn primary">
+                <span><i class="fa-solid fa-sliders me-2"></i>Manage Hero Copy Presets</span>
+                <i class="fa-solid fa-arrow-right"></i>
+            </a>
+            <a href="{% url 'admin_hero_create' %}" class="adm-mod-btn">
+                <span><i class="fa-solid fa-plus me-2"></i>Create New Hero Preset</span>
+                <i class="fa-solid fa-chevron-right"></i>
+            </a>
+            <a href="{% url 'landing' %}" target="_blank" class="adm-mod-btn">
+                <span><i class="fa-solid fa-eye me-2"></i>Preview Live Landing Page</span>
+                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- Module 3: Club Operations -->
+    <div class="adm-module">
+        <div class="adm-mod-top">
+            <div>
+                <div class="adm-mod-tag">Directories &amp; Tools</div>
+                <h3 class="adm-mod-title">Club Operations</h3>
+            </div>
+            <i class="fa-solid fa-bolt" style="font-size: 1.5rem; color: var(--ut-volt);"></i>
+        </div>
+        <div class="adm-mod-actions">
+            <a href="{% url 'applications' %}" class="adm-mod-btn">
+                <span><i class="fa-solid fa-clipboard-list me-2"></i>All Membership Applications</span>
+                <i class="fa-solid fa-chevron-right"></i>
+            </a>
+            <a href="{% url 'blood_donors_list' %}" class="adm-mod-btn">
+                <span><i class="fa-solid fa-droplet me-2" style="color: #ff6b79;"></i>Blood Donors Directory</span>
+                <i class="fa-solid fa-chevron-right"></i>
+            </a>
+            <a href="/admin/" class="adm-mod-btn">
+                <span><i class="fa-solid fa-database me-2"></i>Django Admin Panel</span>
+                <i class="fa-solid fa-chevron-right"></i>
+            </a>
+        </div>
+    </div>
 </div>
 
+<!-- ROW 3: RECENT APPLICATIONS TABLE -->
+<div class="adm-table-card">
+    <div class="adm-table-head">
+        <h4>Recent Membership Applications</h4>
+        <a href="{% url 'applications' %}" class="btn btn-sm ut-btn-ghost px-3">
+            View All <i class="fa-solid fa-arrow-right ms-1"></i>
+        </a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="adm-table">
+            <thead>
+                <tr>
+                    <th>Member Name</th>
+                    <th>Phone</th>
+                    <th>Submitted</th>
+                    <th>Status</th>
+                    <th style="text-align: right;">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for app in recent_apps %}
+                <tr>
+                    <td class="fw-semibold">{{ app.full_name }}</td>
+                    <td style="font-family: var(--ut-mono); color: #cbd5e1;">{{ app.phone }}</td>
+                    <td style="color: var(--ut-muted);">{{ app.submitted_at|date:"d M Y" }}</td>
+                    <td>
+                        {% if app.is_approved %}
+                            <span class="adm-status approved"><i class="fa-solid fa-check"></i> Approved</span>
+                        {% elif app.payment_status %}
+                            <span class="adm-status verified"><i class="fa-solid fa-receipt"></i> Payment Verified</span>
+                        {% else %}
+                            <span class="adm-status pending"><i class="fa-solid fa-clock"></i> Pending</span>
+                        {% endif %}
+                    </td>
+                    <td style="text-align: right;">
+                        <a class="btn btn-sm ut-btn-ghost px-3" href="{% url 'admin_application_detail' app.pk %}">
+                            Open <i class="fa-solid fa-arrow-right ms-1"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center py-4" style="color: var(--ut-muted);">
+                        No membership applications submitted yet.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
 {% endblock %}

@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;0,900;1,800;1,900&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+Malayalam:wght@700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-  <link rel="stylesheet" href="{% static 'css/landing.css' %}">
+  <link rel="stylesheet" href="{% static 'css/landing.css' %}?v=2">
 </head>
 
 <body>
@@ -65,34 +65,48 @@
     </nav>
   </header>
 
-  <!-- Mobile Full-Screen Drawer -->
+  <!-- Mobile Navigation Drawer -->
   <div class="mobile-drawer" id="mobileDrawer" aria-hidden="true">
+    <div class="mobile-drawer-header">
+      <a href="#home" class="brand">
+        <img src="{% static 'united_logo_b.png' %}" alt="United Thazhapra Crest" class="brand-crest" style="width: 34px; height: 34px;">
+        <span class="brand-text">
+          <span class="brand-title" style="font-size: 1.12rem;">United Thazhapra</span>
+          <span class="brand-sub">Menu</span>
+        </span>
+      </a>
+      <button type="button" class="mobile-close-btn" id="mobileDrawerClose" aria-label="Close navigation menu">
+        <i class="fa-solid fa-xmark"></i> Close
+      </button>
+    </div>
+
     <ul class="mobile-drawer-links">
-      <li><a href="#home">Home <span class="idx">01</span></a></li>
-      <li><a href="{% url 'tpl_hub' %}" style="color: var(--volt);">TPL Season 8 Register <span class="idx">02</span></a></li>
+      <li><a href="#home">Home <i class="fa-solid fa-chevron-right idx"></i></a></li>
+      <li><a href="{% url 'tpl_hub' %}" style="color: var(--volt);">TPL Season 8 Register <i class="fa-solid fa-chevron-right idx"></i></a></li>
       {% if user.is_authenticated and user.is_staff %}
-        <li><a href="{% url 'tpl_players_list' %}">TPL Player List <span class="idx">03</span></a></li>
+        <li><a href="{% url 'tpl_players_list' %}">TPL Player List <i class="fa-solid fa-chevron-right idx"></i></a></li>
+        <li><a href="{% url 'admin_hero_list' %}">Hero Copy Manager <i class="fa-solid fa-chevron-right idx"></i></a></li>
       {% endif %}
-      <li><a href="#culture">Kit &amp; Manifesto <span class="idx">04</span></a></li>
-      <li><a href="{% url 'blood_donors_list' %}">Blood Squad <span class="idx">05</span></a></li>
-      <li><a href="#contact">Contact <span class="idx">06</span></a></li>
+      <li><a href="#culture">Kit &amp; Manifesto <i class="fa-solid fa-chevron-right idx"></i></a></li>
+      <li><a href="{% url 'blood_donors_list' %}">Blood Squad <i class="fa-solid fa-chevron-right idx"></i></a></li>
+      <li><a href="#contact">Contact <i class="fa-solid fa-chevron-right idx"></i></a></li>
       {% if user.is_authenticated %}
         {% if user.is_staff %}
-          <li><a href="{% url 'admin_dashboard' %}">Admin Hub <span class="idx">06</span></a></li>
+          <li><a href="{% url 'admin_dashboard' %}">Admin Hub <i class="fa-solid fa-chevron-right idx"></i></a></li>
         {% else %}
-          <li><a href="{% url 'member_dashboard' %}">Member Hub <span class="idx">06</span></a></li>
+          <li><a href="{% url 'member_dashboard' %}">Member Hub <i class="fa-solid fa-chevron-right idx"></i></a></li>
         {% endif %}
-        <li><a href="{% url 'logout' %}">Logout <span class="idx">07</span></a></li>
+        <li><a href="{% url 'logout' %}">Logout <i class="fa-solid fa-chevron-right idx"></i></a></li>
       {% else %}
-        <li><a href="{% url 'login' %}">Member Login <span class="idx">06</span></a></li>
+        <li><a href="{% url 'login' %}">Member Login <i class="fa-solid fa-chevron-right idx"></i></a></li>
       {% endif %}
     </ul>
 
     <div class="mobile-drawer-footer">
-      <a href="{% url 'apply' %}" class="btn btn-volt" style="width: 100%;">
+      <a href="{% url 'apply' %}" class="btn btn-volt" style="width: 100%; padding: 0.82rem 1.25rem; font-size: 1rem;">
         Claim Membership <i class="fa-solid fa-bolt"></i>
       </a>
-      <span class="mono" style="font-size: 0.7rem; color: var(--muted); text-align: center;">
+      <span class="mono" style="font-size: 0.68rem; color: var(--muted); text-align: center;">
         REG.NO: KSYWB/YTHC/2024/2687 • #WEAREUNITED
       </span>
     </div>
@@ -114,34 +128,39 @@
           <div class="hero-copy">
             <div class="hero-eyebrow">
               <span class="pulse-dot" aria-hidden="true"></span>
-              <span>SEASON '26 OPEN</span>
+              <span>{{ hero.eyebrow_badge|default:"SEASON '26 OPEN" }}</span>
               <span style="opacity: 0.4;">//</span>
-              <span>KSYWB/YTHC/2024/2687</span>
+              <span>{{ hero.reg_number|default:"KSYWB/YTHC/2024/2687" }}</span>
             </div>
 
             <div class="hero-ml-tag">
-              <span class="hero-ml-word">താഴപ്രക്കാരൻ</span>
+              <span class="hero-ml-word">{{ hero.malayalam_tag|default:"താഴപ്രക്കാരൻ" }}</span>
               <span class="hero-ml-divider" aria-hidden="true"></span>
-              <span class="hero-ml-loc">Thazhapra • Kerala</span>
+              <span class="hero-ml-loc">{{ hero.location_text|default:"Thazhapra • Kerala" }}</span>
             </div>
 
             <h1 class="hero-title">
-              <span class="line-accent">PLAY LOUD.</span>
-              <span class="line-accent">STAY <span class="editorial-word">united.</span></span>
+              <span class="line-accent">{{ hero.headline_line_1|default:"PLAY LOUD." }}</span>
+              <span class="line-accent">{{ hero.headline_line_2|default:"STAY" }}{% if hero %}{% if hero.headline_accent_word %} <span class="editorial-word">{{ hero.headline_accent_word }}</span>{% endif %}{% else %} <span class="editorial-word">united.</span>{% endif %}</span>
             </h1>
 
             <p class="hero-desc">
-              Not your average neighborhood club — <strong>United Thazhapra</strong> is where night-turf football,
-              <strong>TPL matchdays</strong>, raw arts &amp; culture, and a 24/7 youth lifeline squad collide under one crest.
-              <strong>#weareone #weareunited</strong>
+              {% if hero %}
+                {{ hero.description }}
+                {% if hero.hashtags %}<strong>{{ hero.hashtags }}</strong>{% endif %}
+              {% else %}
+                Not your average neighborhood club — <strong>United Thazhapra</strong> is where night-turf football,
+                <strong>TPL matchdays</strong>, raw arts &amp; culture, and a 24/7 youth lifeline squad collide under one crest.
+                <strong>#weareone #weareunited</strong>
+              {% endif %}
             </p>
 
             <div class="hero-ctas">
-              <a href="{% url 'tpl_hub' %}" class="btn btn-volt">
-                TPL Season 8 Register <i class="fa-solid fa-futbol"></i>
+              <a href="{{ hero.primary_cta_url|default:'/tpl/' }}" class="btn btn-volt">
+                {{ hero.primary_cta_text|default:"TPL Season 8 Register" }} <i class="fa-solid fa-futbol"></i>
               </a>
-              <a href="{% url 'apply' %}" class="btn btn-ghost">
-                Club Membership <i class="fa-solid fa-arrow-right"></i>
+              <a href="{{ hero.secondary_cta_url|default:'/apply/' }}" class="btn btn-ghost">
+                {{ hero.secondary_cta_text|default:"Club Membership" }} <i class="fa-solid fa-arrow-right"></i>
               </a>
               <a href="{% url 'blood_donors_list' %}" class="btn btn-crimson">
                 <i class="fa-solid fa-droplet"></i> Blood Donors
@@ -150,20 +169,20 @@
 
             <div class="hero-metrics" aria-label="Club highlights">
               <div class="metric-item">
-                <span class="metric-val">500<span>+</span></span>
-                <span class="metric-label">Squad Members</span>
+                <span class="metric-val">{{ hero.metric_1_value|default:"500+" }}</span>
+                <span class="metric-label">{{ hero.metric_1_label|default:"Squad Members" }}</span>
               </div>
               <div class="metric-item">
-                <span class="metric-val">50<span>+</span></span>
-                <span class="metric-label">Fests &amp; Cups</span>
+                <span class="metric-val">{{ hero.metric_2_value|default:"50+" }}</span>
+                <span class="metric-label">{{ hero.metric_2_label|default:"Fests & Cups" }}</span>
               </div>
               <div class="metric-item">
-                <span class="metric-val">TPL<span>'26</span></span>
-                <span class="metric-label">Football League</span>
+                <span class="metric-val">{{ hero.metric_3_value|default:"TPL'26" }}</span>
+                <span class="metric-label">{{ hero.metric_3_label|default:"Football League" }}</span>
               </div>
               <div class="metric-item">
-                <span class="metric-val">100<span>%</span></span>
-                <span class="metric-label">United Spirit</span>
+                <span class="metric-val">{{ hero.metric_4_value|default:"100%" }}</span>
+                <span class="metric-label">{{ hero.metric_4_label|default:"United Spirit" }}</span>
               </div>
             </div>
           </div>
@@ -726,7 +745,7 @@
     <span>Club Chat</span>
   </a>
 
-  <script src="{% static 'js/landing.js' %}"></script>
+  <script src="{% static 'js/landing.js' %}?v=2"></script>
 </body>
 
 </html>

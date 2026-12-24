@@ -4,12 +4,14 @@ from django.contrib import messages
 from django.contrib.auth import authenticate, login
 from django.contrib.auth.views import LoginView, LogoutView
 
-from .forms import MembershipApplicationForm, TPLPlayerRegistrationForm
-from .models import MembershipApplication, Member, TPLPlayer
+from .forms import MembershipApplicationForm, TPLPlayerRegistrationForm, HeroContentForm
+from .models import MembershipApplication, Member, TPLPlayer, HeroContent
 
 def landing(request):
     blood_groups = ["A+", "A-", "B+", "B-", "O+", "O-", "AB+", "AB-"]
+    hero = HeroContent.objects.filter(is_active=True).first()
     context = {
+        "hero": hero,
         "total_applications": MembershipApplication.objects.count(),
         "approved_members": MembershipApplication.objects.filter(is_approved=True).count(),
         "tpl_signups": TPLPlayer.objects.count(),
@@ -148,6 +150,8 @@ def admin_dashboard(request):
         "pending_approval": pending_approval,
         "recent_apps": recent_apps,
         "tpl_players_count": TPLPlayer.objects.count(),
+        "hero_count": HeroContent.objects.count(),
+        "active_hero": HeroContent.objects.filter(is_active=True).first(),
     }
 
     return render(request, "clubhome/admin_dashboard.html", context)
@@ -179,7 +183,7 @@ from django.contrib.auth import logout
 
 def custom_logout_view(request):
     logout(request)
-    return redirect("apply")
+    return redirect("landing")
 
 @login_required
 def membership_card(request):
@@ -603,3 +607,77 @@ def tpl_delete_player(request, pk):
         player.delete()
         messages.success(request, f"Removed {player_name} from TPL Season 8 player list.")
     return redirect("tpl_players_list")
+
+
+# =========================================================
+# ADMIN CRUD — LANDING PAGE HERO COPY CONTENTS
+# =========================================================
+@staff_member_required(login_url="login")
+def admin_hero_list(request):
+    """List all Hero Copy presets with live status and quick actions."""
+    hero_items = HeroContent.objects.all()
+    active_hero = hero_items.filter(is_active=True).first()
+    return render(request, "clubhome/admin_hero_list.html", {
+        "hero_items": hero_items,
+        "active_hero": active_hero,
+    })
+
+
+@staff_member_required(login_url="login")
+def admin_hero_create(request):
+    """Create a new Hero Copy preset."""
+    if request.method == "POST":
+        form = HeroContentForm(request.POST)
+        if form.is_valid():
+            hero = form.save()
+            messages.success(request, f"Hero Copy '{hero.title_label}' created successfully.")
+            return redirect("admin_hero_list")
+    else:
+        form = HeroContentForm()
+
+    return render(request, "clubhome/admin_hero_form.html", {
+        "form": form,
+        "mode": "Create",
+    })
+
+
+@staff_member_required(login_url="login")
+def admin_hero_edit(request, pk):
+    """Update an existing Hero Copy preset."""
+    hero = get_object_or_404(HeroContent, pk=pk)
+    if request.method == "POST":
+        form = HeroContentForm(request.POST, instance=hero)
+        if form.is_valid():
+            hero = form.save()
+            messages.success(request, f"Hero Copy '{hero.title_label}' updated successfully.")
+            return redirect("admin_hero_list")
+    else:
+        form = HeroContentForm(instance=hero)
+
+    return render(request, "clubhome/admin_hero_form.html", {
+        "form": form,
+        "hero": hero,
+        "mode": "Edit",
+    })
+
+
+@staff_member_required(login_url="login")
+def admin_hero_activate(request, pk):
+    """Set a Hero Copy preset as the active live hero on the landing page."""
+    hero = get_object_or_404(HeroContent, pk=pk)
+    if request.method == "POST":
+        hero.is_active = True
+        hero.save()
+        messages.success(request, f"'{hero.title_label}' is now LIVE on the landing page.")
+    return redirect("admin_hero_list")
+
+
+@staff_member_required(login_url="login")
+def admin_hero_delete(request, pk):
+    """Delete a Hero Copy preset."""
+    hero = get_object_or_404(HeroContent, pk=pk)
+    if request.method == "POST":
+        label = hero.title_label
+        hero.delete()
+        messages.success(request, f"Deleted Hero Copy '{label}'.")
+    return redirect("admin_hero_list")

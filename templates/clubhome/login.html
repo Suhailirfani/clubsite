@@ -1,249 +1,299 @@
 {% extends "clubhome/base.html" %}
+{% load static %}
+
+{% block title %}Portal Sign In — United Thazhapra{% endblock %}
 
 {% block content %}
 <style>
-    .login-wrapper {
-        min-height: 80vh;
+    /* Keep login tightly centered in a single viewport without scrolling */
+    body > .container.py-4 {
+        padding-top: 0.4rem !important;
+        padding-bottom: 0.4rem !important;
+    }
+
+    .ut-login-shell {
+        min-height: calc(100dvh - 82px);
         display: flex;
         align-items: center;
         justify-content: center;
-        padding: 2rem 1rem;
+        padding: 0.35rem 0;
     }
 
-    .login-card {
-        background: white;
-        border-radius: 20px;
-        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
-        max-width: 450px;
+    .ut-login-card {
+        position: relative;
         width: 100%;
+        max-width: 380px;
+        border-radius: 22px;
+        background:
+            radial-gradient(circle at 85% 0%, rgba(255, 230, 0, 0.14) 0%, transparent 48%),
+            radial-gradient(circle at 12% 100%, rgba(230, 30, 50, 0.14) 0%, transparent 45%),
+            linear-gradient(165deg, #13131c 0%, #0a0a10 100%);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+        color: #F6F6F2;
         overflow: hidden;
-        animation: slideUp 0.5s ease;
+        animation: utFadeUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    @keyframes slideUp {
-        from {
-            opacity: 0;
-            transform: translateY(30px);
-        }
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
+    @keyframes utFadeUp {
+        from { opacity: 0; transform: translateY(14px); }
+        to { opacity: 1; transform: translateY(0); }
     }
 
-    .login-header {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        color: white;
-        padding: 2.5rem 2rem;
+    .ut-login-head {
+        padding: 1.15rem 1.5rem 0.9rem;
         text-align: center;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
 
-    .login-header h3 {
-        margin: 0;
+    .ut-login-crest {
+        width: 48px;
+        height: 48px;
+        object-fit: contain;
+        margin: 0 auto 0.45rem;
+        filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.7)) drop-shadow(0 0 12px rgba(255, 230, 0, 0.22));
+    }
+
+    .ut-login-eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.18rem 0.62rem;
+        border-radius: 999px;
+        background: rgba(255, 230, 0, 0.11);
+        border: 1px solid rgba(255, 230, 0, 0.32);
+        font-family: var(--ut-mono, monospace);
+        font-size: 0.62rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--ut-volt, #FFE600);
+        margin-bottom: 0.4rem;
+    }
+
+    .ut-login-title {
+        font-family: var(--ut-display, 'Barlow Condensed', sans-serif);
         font-size: 1.8rem;
-        font-weight: 700;
+        font-weight: 900;
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+        line-height: 0.95;
+        color: #FFFFFF;
+        margin: 0 0 0.2rem;
     }
 
-    .login-header p {
-        margin: 0.5rem 0 0 0;
-        opacity: 0.95;
-        font-size: 0.95rem;
+    .ut-login-title .serif {
+        font-family: var(--ut-editorial, Georgia, serif);
+        font-style: italic;
+        font-weight: 400;
+        text-transform: lowercase;
+        color: var(--ut-volt, #FFE600);
     }
 
-    .login-body {
-        padding: 2rem;
+    .ut-login-sub {
+        color: var(--ut-muted, #9898A8);
+        font-size: 0.8rem;
+        margin: 0;
     }
 
-    .admin-link {
-        text-align: center;
-        margin-bottom: 1.5rem;
+    .ut-login-body {
+        padding: 1.05rem 1.5rem 1.15rem;
     }
 
-    .admin-link a {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.5rem;
-        padding: 0.5rem 1rem;
-        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-        color: white;
-        text-decoration: none;
-        border-radius: 8px;
-        font-size: 0.9rem;
-        font-weight: 600;
-        transition: all 0.3s ease;
-        box-shadow: 0 4px 12px rgba(245, 87, 108, 0.3);
+    .ut-field {
+        margin-bottom: 0.8rem;
     }
 
-    .admin-link a:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 6px 20px rgba(245, 87, 108, 0.4);
-    }
-
-    .login-body form p {
-        margin-bottom: 1.5rem;
-    }
-
-    .login-body label {
+    .ut-field label {
         display: block;
-        font-weight: 600;
-        color: #2d3748;
-        margin-bottom: 0.5rem;
-        font-size: 0.95rem;
+        font-family: var(--ut-mono, monospace);
+        font-size: 0.68rem;
+        font-weight: 700;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+        color: #b4b4c4;
+        margin-bottom: 0.3rem;
     }
 
-    .login-body input[type="text"],
-    .login-body input[type="password"] {
+    .ut-input-wrap {
+        position: relative;
+    }
+
+    .ut-login-body input[type="text"],
+    .ut-login-body input[type="password"] {
         width: 100%;
-        padding: 0.85rem 1rem;
-        border: 2px solid #e2e8f0;
+        padding: 0.58rem 0.85rem;
         border-radius: 10px;
-        font-size: 1rem;
-        transition: all 0.3s ease;
-        background-color: #f8fafc;
+        background: rgba(7, 7, 11, 0.85);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        color: #FFFFFF;
+        font-family: var(--ut-sans, sans-serif);
+        font-size: 0.92rem;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .login-body input:focus {
+    .ut-login-body input[type="password"] {
+        padding-right: 2.3rem;
+    }
+
+    .ut-login-body input:focus {
         outline: none;
-        border-color: #667eea;
-        background-color: white;
-        box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        border-color: var(--ut-volt, #FFE600);
+        box-shadow: 0 0 0 3px rgba(255, 230, 0, 0.16);
     }
 
-    .login-btn {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    .ut-pw-toggle {
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
         border: none;
-        padding: 1rem;
-        font-size: 1.1rem;
-        font-weight: 700;
+        color: var(--ut-muted, #9898A8);
+        cursor: pointer;
+        padding: 0.2rem;
+        font-size: 0.9rem;
+    }
+
+    .ut-pw-toggle:hover {
+        color: var(--ut-volt, #FFE600);
+    }
+
+    .ut-login-errors {
+        background: rgba(230, 30, 50, 0.15);
+        border: 1px solid rgba(230, 30, 50, 0.5);
         border-radius: 10px;
-        transition: all 0.3s ease;
-        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
-        color: white;
+        padding: 0.55rem 0.8rem;
+        color: #fecdd3;
+        font-size: 0.8rem;
+        margin-bottom: 0.85rem;
     }
 
-    .login-btn:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 6px 25px rgba(102, 126, 234, 0.4);
-        background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
-    }
-
-    .helptext {
-        font-size: 0.85rem;
-        color: #718096;
-        margin-top: 0.25rem;
-        display: block;
-    }
-
-    .errorlist {
-        list-style: none;
-        padding: 0;
-        margin: 0.5rem 0 0 0;
-    }
-
-    .errorlist li {
-        color: #e53e3e;
-        font-size: 0.875rem;
-        padding: 0.5rem;
-        background: #fff5f5;
-        border-left: 3px solid #e53e3e;
-        border-radius: 4px;
+    .ut-login-submit {
+        padding: 0.58rem 1rem !important;
+        font-size: 1.02rem !important;
         margin-top: 0.25rem;
     }
 
-    .login-footer {
+    .ut-login-footer {
+        padding: 0.8rem 1.35rem 0.95rem;
+        background: rgba(5, 5, 8, 0.68);
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
         text-align: center;
-        padding: 1.5rem 2rem 2rem 2rem;
-        background-color: #f8fafc;
-        border-top: 1px solid #e2e8f0;
     }
 
-    .login-footer p {
-        margin: 0 0 0.5rem 0;
-        color: #4a5568;
-        font-size: 0.95rem;
+    .ut-login-footer p {
+        margin: 0;
+        font-size: 0.78rem;
+        color: var(--ut-muted, #9898A8);
     }
 
-    .login-footer a {
-        color: #667eea;
-        text-decoration: none;
+    .ut-login-links {
+        display: flex;
+        justify-content: center;
+        gap: 0.65rem;
+        flex-wrap: wrap;
+    }
+
+    .ut-login-links a {
+        font-family: var(--ut-mono, monospace);
+        font-size: 0.7rem;
         font-weight: 700;
-        transition: color 0.3s ease;
-        display: inline-flex;
-        align-items: center;
-        gap: 0.25rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--ut-volt, #FFE600);
+        text-decoration: none;
     }
 
-    .login-footer a:hover {
-        color: #764ba2;
+    .ut-login-links a:hover {
         text-decoration: underline;
     }
 
     @media (max-width: 576px) {
-        .login-header {
-            padding: 2rem 1.5rem;
+        .ut-login-card {
+            max-width: 350px;
         }
-
-        .login-header h3 {
-            font-size: 1.5rem;
-        }
-
-        .login-body {
-            padding: 1.5rem;
+        .ut-login-head,
+        .ut-login-body,
+        .ut-login-footer {
+            padding-left: 1.15rem;
+            padding-right: 1.15rem;
         }
     }
 </style>
 
-<div class="login-wrapper">
-    <div class="login-card">
-        <div class="login-header">
-            <h3>🔐 Member Login</h3>
-            <p>Welcome back to United Thazhapra</p>
+<div class="ut-login-shell">
+    <div class="ut-login-card">
+        <div class="ut-login-head">
+            <img src="{% static 'united_logo_b.png' %}" alt="United Thazhapra Crest" class="ut-login-crest">
+            <div class="ut-login-eyebrow">
+                <i class="fa-solid fa-shield-halved"></i> Member &amp; Admin Access
+            </div>
+            <h1 class="ut-login-title">Portal <span class="serif">sign in.</span></h1>
+            <p class="ut-login-sub">United Thazhapra • <span style="font-family: var(--ut-ml); color: var(--ut-volt, #FFE600);">താഴപ്രക്കാരൻ</span></p>
         </div>
 
-        <div class="login-body">
-            
-            <div class="admin-link">
-                <a href="{% url 'applications' %}">
-                    📋 View Applications
-                </a>
-            </div>
+        <div class="ut-login-body">
+            {% if form.non_field_errors %}
+                <div class="ut-login-errors">
+                    <i class="fa-solid fa-circle-exclamation me-1"></i>
+                    {{ form.non_field_errors|join:" " }}
+                </div>
+            {% endif %}
 
-            <form method="POST">
+            <form method="POST" novalidate>
                 {% csrf_token %}
-                
+
                 {% for field in form %}
-                    <p>
-                        <label for="{{ field.id_for_label }}">
-                            {{ field.label }}
-                        </label>
-                        {{ field }}
-                        
-                        {% if field.help_text %}
-                            <small class="helptext">{{ field.help_text }}</small>
-                        {% endif %}
-                        
+                    <div class="ut-field">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        <div class="ut-input-wrap">
+                            {{ field }}
+                            {% if field.name == 'password' %}
+                                <button type="button" class="ut-pw-toggle" id="togglePwBtn" aria-label="Toggle password visibility">
+                                    <i class="fa-regular fa-eye"></i>
+                                </button>
+                            {% endif %}
+                        </div>
                         {% if field.errors %}
-                            <ul class="errorlist">
-                                {% for error in field.errors %}
-                                    <li>{{ error }}</li>
-                                {% endfor %}
-                            </ul>
+                            <div class="small mt-1" style="color: #ff8c97; font-size: 0.78rem;">{{ field.errors|join:" " }}</div>
                         {% endif %}
-                    </p>
+                    </div>
                 {% endfor %}
 
-                <button type="submit" class="btn login-btn w-100 mt-3">
-                    🚀 Login to Dashboard
+                <button type="submit" class="btn ut-btn-volt ut-login-submit w-100">
+                    Sign In <i class="fa-solid fa-arrow-right ms-1"></i>
                 </button>
             </form>
         </div>
 
-        <div class="login-footer">
-            <p>Don't have an account?</p>
-            <a href="{% url 'apply' %}">
-                Apply for membership →
-            </a>
+        <div class="ut-login-footer">
+            <p>New to United Thazhapra?</p>
+            <div class="ut-login-links">
+                <a href="{% url 'apply' %}">Membership Apply →</a>
+                <span style="color: rgba(255,255,255,0.2);">|</span>
+                <a href="{% url 'tpl_hub' %}">TPL Season 8 →</a>
+            </div>
         </div>
     </div>
 </div>
+
+<script>
+    (function () {
+        const pwBtn = document.getElementById('togglePwBtn');
+        const pwInput = document.getElementById('id_password');
+        if (pwBtn && pwInput) {
+            pwBtn.addEventListener('click', () => {
+                const hidden = pwInput.type === 'password';
+                pwInput.type = hidden ? 'text' : 'password';
+                pwBtn.innerHTML = hidden
+                    ? '<i class="fa-regular fa-eye-slash"></i>'
+                    : '<i class="fa-regular fa-eye"></i>';
+            });
+        }
+    })();
+</script>
 {% endblock %}

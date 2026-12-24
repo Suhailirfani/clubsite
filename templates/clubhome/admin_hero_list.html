@@ -1,0 +1,158 @@
+{% extends "clubhome/base.html" %}
+
+{% block content %}
+<style>
+    .hero-preview-banner {
+        background: radial-gradient(circle at 85% 20%, rgba(255, 230, 0, 0.2), transparent 45%),
+                    linear-gradient(135deg, #090a10 0%, #111528 100%);
+        color: #f6f6f2;
+        border-radius: 18px;
+        padding: 1.75rem 2rem;
+        border: 1px solid rgba(255, 230, 0, 0.35);
+    }
+    .hero-preview-eyebrow {
+        display: inline-block;
+        font-family: monospace;
+        font-size: 0.78rem;
+        padding: 0.28rem 0.75rem;
+        border-radius: 999px;
+        background: rgba(255,255,255,0.08);
+        border: 1px solid rgba(255,255,255,0.18);
+        color: #cbd5e1;
+    }
+    .hero-preview-title {
+        font-size: clamp(1.8rem, 4vw, 2.8rem);
+        font-weight: 900;
+        line-height: 0.96;
+        letter-spacing: -0.01em;
+        margin: 0.65rem 0;
+    }
+    .hero-preview-accent {
+        color: #FFE600;
+        font-style: italic;
+        font-family: Georgia, serif;
+        font-weight: 400;
+    }
+</style>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h2 class="fw-bold mb-1" style="font-family: var(--ut-display); font-size: 2.4rem; text-transform: uppercase;">Hero Copy Contents (CRUD)</h2>
+        <p class="mb-0" style="color: var(--ut-muted);">Create, edit, activate, or delete landing page hero copy presets.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'admin_dashboard' %}" class="btn ut-btn-ghost px-3">← Admin Dashboard</a>
+        <a href="{% url 'landing' %}" target="_blank" class="btn ut-btn-ghost px-3">Preview Live Landing ↗</a>
+        <a href="{% url 'admin_hero_create' %}" class="btn ut-btn-volt px-3">+ Create Hero Copy</a>
+    </div>
+</div>
+
+<!-- ACTIVE LIVE HERO PREVIEW -->
+<div class="hero-preview-banner mb-4 shadow-sm">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+        <span class="badge {% if active_hero %}bg-success{% else %}bg-secondary{% endif %} px-3 py-2">
+            {% if active_hero %}
+                ● LIVE ON LANDING PAGE: {{ active_hero.title_label }}
+            {% else %}
+                USING BUILT-IN DEFAULT COPY (No Active DB Preset Yet)
+            {% endif %}
+        </span>
+        {% if active_hero %}
+            <a href="{% url 'admin_hero_edit' active_hero.pk %}" class="btn btn-sm btn-warning fw-bold">Edit Live Hero</a>
+        {% else %}
+            <a href="{% url 'admin_hero_create' %}" class="btn btn-sm btn-warning fw-bold">Create &amp; Customize Now</a>
+        {% endif %}
+    </div>
+
+    <div class="hero-preview-eyebrow">
+        {{ active_hero.eyebrow_badge|default:"SEASON '26 OPEN" }} // {{ active_hero.reg_number|default:"KSYWB/YTHC/2024/2687" }}
+    </div>
+    <div class="mt-2 fw-bold" style="color: #FFE600;">
+        {{ active_hero.malayalam_tag|default:"താഴപ്രക്കാരൻ" }}
+        <span class="text-secondary fw-normal ms-2">{{ active_hero.location_text|default:"Thazhapra • Kerala" }}</span>
+    </div>
+    <div class="hero-preview-title">
+        {{ active_hero.headline_line_1|default:"PLAY LOUD." }}<br>
+        {{ active_hero.headline_line_2|default:"STAY" }}
+        {% if active_hero %}
+            {% if active_hero.headline_accent_word %}<span class="hero-preview-accent">{{ active_hero.headline_accent_word }}</span>{% endif %}
+        {% else %}
+            <span class="hero-preview-accent">united.</span>
+        {% endif %}
+    </div>
+    <p class="mb-3" style="color: #cbd5e1; max-width: 680px;">
+        {{ active_hero.description|default:"Not your average neighborhood club — United Thazhapra is where night-turf football, TPL matchdays, raw arts & culture, and a 24/7 youth lifeline squad collide under one crest." }}
+        <strong class="text-white">{{ active_hero.hashtags|default:"#weareone #weareunited" }}</strong>
+    </p>
+    <div class="d-flex flex-wrap gap-2 small">
+        <span class="badge bg-warning text-dark px-3 py-2">Primary CTA: {{ active_hero.primary_cta_text|default:"TPL Season 8 Register" }} ({{ active_hero.primary_cta_url|default:"/tpl/" }})</span>
+        <span class="badge bg-light text-dark px-3 py-2">Secondary CTA: {{ active_hero.secondary_cta_text|default:"Club Membership" }} ({{ active_hero.secondary_cta_url|default:"/apply/" }})</span>
+    </div>
+</div>
+
+<!-- HERO PRESETS CRUD TABLE -->
+<div class="ut-card shadow-sm" style="overflow: hidden;">
+    <div class="px-4 py-3 d-flex justify-content-between align-items-center" style="border-bottom: 1px solid var(--ut-border);">
+        <h5 class="mb-0 fw-bold" style="font-family: var(--ut-display); font-size: 1.45rem; text-transform: uppercase;">Saved Hero Copy Presets ({{ hero_items|length }})</h5>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-dark table-hover align-middle mb-0" style="--bs-table-bg: transparent; --bs-table-hover-bg: rgba(255,255,255,0.04);">
+            <thead>
+                <tr style="color: var(--ut-volt); font-family: var(--ut-mono); font-size: 0.72rem; text-transform: uppercase;">
+                    <th>Status</th>
+                    <th>Preset Name</th>
+                    <th>Headline Preview</th>
+                    <th>Eyebrow &amp; Malayalam Tag</th>
+                    <th>Updated</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in hero_items %}
+                    <tr>
+                        <td>
+                            {% if item.is_active %}
+                                <span class="badge bg-success px-2 py-1">LIVE</span>
+                            {% else %}
+                                <span class="badge bg-secondary px-2 py-1">Draft</span>
+                            {% endif %}
+                        </td>
+                        <td class="fw-bold">{{ item.title_label }}</td>
+                        <td>
+                            <div class="fw-semibold">{{ item.headline_line_1 }}</div>
+                            <div class="small text-muted">{{ item.headline_line_2 }} <em>{{ item.headline_accent_word }}</em></div>
+                        </td>
+                        <td>
+                            <div class="small">{{ item.eyebrow_badge }}</div>
+                            <div class="small text-primary fw-semibold">{{ item.malayalam_tag }}</div>
+                        </td>
+                        <td class="small text-muted">{{ item.updated_at|date:"d M Y, h:i A" }}</td>
+                        <td class="text-end">
+                            <div class="d-inline-flex gap-1 flex-wrap justify-content-end">
+                                {% if not item.is_active %}
+                                    <form method="POST" action="{% url 'admin_hero_activate' item.pk %}" style="display:inline;">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm btn-success">Set Live</button>
+                                    </form>
+                                {% endif %}
+                                <a href="{% url 'admin_hero_edit' item.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
+                                <form method="POST" action="{% url 'admin_hero_delete' item.pk %}" style="display:inline;"
+                                      onsubmit="return confirm('Delete Hero Copy preset \'{{ item.title_label|escapejs }}\'?');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-4 text-muted">
+                            No custom Hero Copy presets created yet. Click <strong>+ Create Hero Copy</strong> to customize the landing page hero!
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

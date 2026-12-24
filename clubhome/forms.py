@@ -1,6 +1,6 @@
 from datetime import date
 from django import forms
-from .models import MembershipApplication, TPLPlayer
+from .models import MembershipApplication, TPLPlayer, HeroContent
 
 
 class MembershipApplicationForm(forms.ModelForm):
@@ -104,3 +104,45 @@ class TPLPlayerRegistrationForm(forms.ModelForm):
         if hasattr(photo, 'size') and photo.size > 10 * 1024 * 1024:
             raise forms.ValidationError("Photo must be under 10 MB.")
         return photo
+
+
+class HeroContentForm(forms.ModelForm):
+    class Meta:
+        model = HeroContent
+        fields = [
+            'title_label', 'is_active',
+            'eyebrow_badge', 'reg_number', 'malayalam_tag', 'location_text',
+            'headline_line_1', 'headline_line_2', 'headline_accent_word',
+            'description', 'hashtags',
+            'primary_cta_text', 'primary_cta_url',
+            'secondary_cta_text', 'secondary_cta_url',
+            'metric_1_value', 'metric_1_label',
+            'metric_2_value', 'metric_2_label',
+            'metric_3_value', 'metric_3_label',
+            'metric_4_value', 'metric_4_label',
+        ]
+        widgets = {
+            'title_label': forms.TextInput(attrs={'class': 'form-control', 'placeholder': "e.g. Season '26 TPL Launch"}),
+            'is_active': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+            'eyebrow_badge': forms.TextInput(attrs={'class': 'form-control'}),
+            'reg_number': forms.TextInput(attrs={'class': 'form-control'}),
+            'malayalam_tag': forms.TextInput(attrs={'class': 'form-control'}),
+            'location_text': forms.TextInput(attrs={'class': 'form-control'}),
+            'headline_line_1': forms.TextInput(attrs={'class': 'form-control'}),
+            'headline_line_2': forms.TextInput(attrs={'class': 'form-control'}),
+            'headline_accent_word': forms.TextInput(attrs={'class': 'form-control'}),
+            'description': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
+            'hashtags': forms.TextInput(attrs={'class': 'form-control'}),
+            'primary_cta_text': forms.TextInput(attrs={'class': 'form-control'}),
+            'primary_cta_url': forms.TextInput(attrs={'class': 'form-control'}),
+            'secondary_cta_text': forms.TextInput(attrs={'class': 'form-control'}),
+            'secondary_cta_url': forms.TextInput(attrs={'class': 'form-control'}),
+            'metric_1_value': forms.TextInput(attrs={'class': 'form-control'}),
+            'metric_1_label': forms.TextInput(attrs={'class': 'form-control'}),
+            'metric_2_value': forms.TextInput(attrs={'class': 'form-control'}),
+            'metric_2_label': forms.TextInput(attrs={'class': 'form-control'}),
+            'metric_3_value': forms.TextInput(attrs={'class': 'form-control'}),
+            'metric_3_label': forms.TextInput(attrs={'class': 'form-control'}),
+            'metric_4_value': forms.TextInput(attrs={'class': 'form-control'}),
+            'metric_4_label': forms.TextInput(attrs={'class': 'form-control'}),
+        }

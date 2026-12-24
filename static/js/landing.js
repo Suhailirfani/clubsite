@@ -11,15 +11,17 @@ document.addEventListener('DOMContentLoaded', () => {
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 
-  // 2. Full-Screen Mobile Brutalist Drawer
+  // 2. Mobile Navigation Drawer with Explicit Close Button
   const menuBtn = document.getElementById('mobileMenuBtn');
   const drawer = document.getElementById('mobileDrawer');
+  const closeBtn = document.getElementById('mobileDrawerClose');
   const toggleDrawer = (forceState) => {
     if (!menuBtn || !drawer) return;
     const isOpen = typeof forceState === 'boolean'
       ? forceState
       : !drawer.classList.contains('active');
     drawer.classList.toggle('active', isOpen);
+    drawer.setAttribute('aria-hidden', String(!isOpen));
     menuBtn.setAttribute('aria-expanded', String(isOpen));
     menuBtn.innerHTML = isOpen
       ? '<i class="fa-solid fa-xmark"></i>'
@@ -29,6 +31,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (menuBtn && drawer) {
     menuBtn.addEventListener('click', () => toggleDrawer());
+    if (closeBtn) {
+      closeBtn.addEventListener('click', () => toggleDrawer(false));
+    }
     drawer.querySelectorAll('a').forEach((link) => {
       link.addEventListener('click', () => toggleDrawer(false));
     });

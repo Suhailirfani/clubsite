@@ -5,32 +5,214 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Club Membership</title>
+    <title>{% block title %}United Thazhapra — Club Portal{% endblock %}</title>
     <link rel="icon" type="image/png" href="{% static 'united_logo_b.png' %}">
 
-    <!-- Bootstrap -->
+    <!-- Fonts matching Landing & TPL -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;0,900;1,800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+Malayalam:wght@600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <!-- Bootstrap 5 -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
-    <!-- Optional custom CSS -->
     <style>
-        body {
-            background-color: #f7f8fc;
+        :root {
+            --ut-bg: #070709;
+            --ut-surface: #111118;
+            --ut-surface-2: #171722;
+            --ut-border: rgba(255, 255, 255, 0.1);
+            --ut-border-strong: rgba(255, 255, 255, 0.18);
+            --ut-volt: #FFE600;
+            --ut-volt-glow: rgba(255, 230, 0, 0.25);
+            --ut-crimson: #E61E32;
+            --ut-text: #F6F6F2;
+            --ut-muted: #9898A8;
+            --ut-display: 'Barlow Condensed', sans-serif;
+            --ut-editorial: 'Instrument Serif', Georgia, serif;
+            --ut-sans: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+            --ut-mono: 'JetBrains Mono', ui-monospace, monospace;
+            --ut-ml: 'Noto Sans Malayalam', sans-serif;
         }
 
-        .navbar-brand {
+        body {
+            font-family: var(--ut-sans);
+            background:
+                radial-gradient(circle at 15% 0%, rgba(255, 230, 0, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 88% 10%, rgba(230, 30, 50, 0.08) 0%, transparent 38%),
+                var(--ut-bg);
+            color: var(--ut-text);
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Sleek Obsidian Glass Navbar */
+        .ut-navbar {
+            background: rgba(9, 9, 14, 0.86);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-bottom: 1px solid var(--ut-border);
+            padding: 0.7rem 0;
+        }
+
+        .ut-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.7rem;
+            text-decoration: none;
+        }
+
+        .ut-brand img {
+            width: 38px;
+            height: 38px;
+            object-fit: contain;
+            filter: drop-shadow(0 0 10px rgba(255, 230, 0, 0.22));
+        }
+
+        .ut-brand-title {
+            font-family: var(--ut-display);
+            font-size: 1.35rem;
+            font-weight: 900;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: var(--ut-text);
+            line-height: 1;
+            display: block;
+        }
+
+        .ut-brand-sub {
+            font-family: var(--ut-mono);
+            font-size: 0.62rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--ut-volt);
+            display: block;
+            margin-top: 2px;
+        }
+
+        .ut-navbar .nav-link {
+            color: #b4b4c4;
+            font-size: 0.88rem;
             font-weight: 600;
+            padding: 0.45rem 0.85rem !important;
+            border-radius: 999px;
+            transition: all 0.2s ease;
+        }
+
+        .ut-navbar .nav-link:hover,
+        .ut-navbar .nav-link.active {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .ut-navbar .nav-link.ut-volt-link {
+            color: var(--ut-volt);
+        }
+
+        .ut-navbar .nav-link.ut-volt-pill {
+            background: var(--ut-volt);
+            color: #070709 !important;
+            font-family: var(--ut-display);
+            font-size: 0.98rem;
+            font-weight: 800;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            padding: 0.42rem 1.05rem !important;
+        }
+
+        .ut-navbar .nav-link.ut-volt-pill:hover {
+            background: #fff04d;
+            transform: translateY(-1px);
+        }
+
+        .ut-navbar .navbar-toggler {
+            border-color: var(--ut-border-strong);
+            padding: 0.35rem 0.6rem;
+        }
+
+        .ut-alert {
+            background: rgba(17, 17, 24, 0.94);
+            border: 1px solid var(--ut-border-strong);
+            color: var(--ut-text);
+            border-radius: 14px;
+        }
+
+        .ut-alert.alert-success { border-color: rgba(16, 185, 129, 0.5); color: #a7f3d0; }
+        .ut-alert.alert-danger,
+        .ut-alert.alert-error { border-color: rgba(230, 30, 50, 0.55); color: #fecdd3; }
+        .ut-alert.alert-warning { border-color: rgba(255, 230, 0, 0.5); color: #fef08a; }
+
+        /* Shared Dark Portal Utility Classes */
+        .ut-card {
+            background: linear-gradient(165deg, rgba(20, 20, 30, 0.96) 0%, rgba(12, 12, 18, 0.98) 100%);
+            border: 1px solid var(--ut-border);
+            border-radius: 20px;
+            color: var(--ut-text);
+        }
+
+        .ut-btn-volt {
+            background: var(--ut-volt);
+            color: #070709;
+            border: 1px solid var(--ut-volt);
+            font-family: var(--ut-display);
+            font-weight: 800;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            border-radius: 999px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+        }
+
+        .ut-btn-volt:hover {
+            background: #fff04d;
+            color: #070709;
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px var(--ut-volt-glow);
+        }
+
+        .ut-btn-ghost {
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--ut-text);
+            border: 1px solid var(--ut-border-strong);
+            border-radius: 999px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .ut-btn-ghost:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: var(--ut-volt);
+            color: var(--ut-volt);
+        }
+
+        .ut-btn-crimson {
+            background: rgba(230, 30, 50, 0.15);
+            color: #ff8c97;
+            border: 1px solid rgba(230, 30, 50, 0.5);
+            border-radius: 999px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .ut-btn-crimson:hover {
+            background: var(--ut-crimson);
+            color: #fff;
         }
     </style>
+    {% block extra_head %}{% endblock %}
 </head>
 
 <body>
 
-    <!-- NAVBAR -->
-    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <!-- OBSIDIAN GLASS NAVBAR -->
+    <nav class="navbar navbar-expand-lg navbar-dark ut-navbar sticky-top">
         <div class="container">
-
-            <a class="navbar-brand" href="{% url 'landing' %}">
-                United Thazhapra
+            <a class="ut-brand" href="{% url 'landing' %}">
+                <img src="{% static 'united_logo_b.png' %}" alt="United Thazhapra Crest">
+                <span>
+                    <span class="ut-brand-title">United Thazhapra</span>
+                    <span class="ut-brand-sub">Club Portal</span>
+                </span>
             </a>
 
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
@@ -39,51 +221,60 @@
             </button>
 
             <div class="collapse navbar-collapse" id="navbarNav">
-
-                <ul class="navbar-nav ms-auto">
-
+                <ul class="navbar-nav ms-auto align-items-lg-center gap-1 mt-3 mt-lg-0">
                     <li class="nav-item">
-                        <a class="nav-link fw-semibold text-warning" href="{% url 'tpl_hub' %}">⚽ TPL Season 8</a>
+                        <a class="nav-link" href="{% url 'landing' %}">Home</a>
                     </li>
-
+                    <li class="nav-item">
+                        <a class="nav-link ut-volt-link" href="{% url 'tpl_hub' %}">
+                            <i class="fa-solid fa-futbol me-1"></i>TPL Season 8
+                        </a>
+                    </li>
                     <li class="nav-item">
                         <a class="nav-link" href="{% url 'apply' %}">Apply</a>
                     </li>
 
                     {% if user.is_authenticated %}
-                    {% if user.is_staff %}
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'admin_dashboard' %}">Admin Dashboard</a>
-                    </li>
-                    {% endif %}
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'logout' %}">Logout</a>
-                    </li>
+                        {% if user.is_staff %}
+                            <li class="nav-item">
+                                <a class="nav-link {% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}" href="{% url 'admin_dashboard' %}">
+                                    <i class="fa-solid fa-gauge-high me-1"></i>Admin Hub
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link {% if request.resolver_match.url_name == 'admin_hero_list' %}active{% endif %}" href="{% url 'admin_hero_list' %}">
+                                    Hero Copy
+                                </a>
+                            </li>
+                        {% else %}
+                            <li class="nav-item">
+                                <a class="nav-link" href="{% url 'member_dashboard' %}">Member Hub</a>
+                            </li>
+                        {% endif %}
+                        <li class="nav-item ms-lg-1">
+                            <a class="nav-link ut-btn-crimson px-3" href="{% url 'logout' %}">Logout</a>
+                        </li>
                     {% else %}
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'login' %}">Login</a>
-                    </li>
+                        <li class="nav-item ms-lg-1">
+                            <a class="nav-link ut-volt-pill" href="{% url 'login' %}">Login</a>
+                        </li>
                     {% endif %}
-
                 </ul>
-
             </div>
         </div>
     </nav>
 
-
     <!-- MESSAGES -->
+    {% if messages %}
     <div class="container mt-3">
-        {% if messages %}
         {% for message in messages %}
-        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+        <div class="alert ut-alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
             {{ message }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
         {% endfor %}
-        {% endif %}
     </div>
-
+    {% endif %}
 
     <!-- PAGE CONTENT -->
     <div class="container py-4">
@@ -91,10 +282,9 @@
         {% endblock %}
     </div>
 
-
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-
+    {% block extra_scripts %}{% endblock %}
 </body>
 
 </html>

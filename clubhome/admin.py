@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.shortcuts import redirect
 from django.urls import reverse
-from .models import MembershipApplication, Member, TPLPlayer
+from .models import MembershipApplication, Member, TPLPlayer, HeroContent
 
 
 @admin.register(MembershipApplication)
@@ -29,3 +29,10 @@ class TPLPlayerAdmin(admin.ModelAdmin):
         ids = ",".join(str(pk) for pk in queryset.values_list("pk", flat=True))
         url = f"{reverse('tpl_admin_cards')}?ids={ids}"
         return redirect(url)
+
+
+@admin.register(HeroContent)
+class HeroContentAdmin(admin.ModelAdmin):
+    list_display = ('title_label', 'is_active', 'headline_line_1', 'headline_line_2', 'headline_accent_word', 'updated_at')
+    list_filter = ('is_active',)
+    search_fields = ('title_label', 'headline_line_1', 'headline_line_2', 'description')

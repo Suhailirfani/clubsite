@@ -132,5 +132,5 @@ MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
 LOGIN_REDIRECT_URL = "member_dashboard"
-LOGOUT_REDIRECT_URL = "apply"
+LOGOUT_REDIRECT_URL = "landing"
 
