@@ -1,0 +1,72 @@
+{% load static %}
+<div class="tpl-auction-card"
+     id="{% if card_id %}{{ card_id }}{% else %}{{ card_prefix|default:'tpl-card-' }}{{ player.pk }}{% endif %}"
+     data-code="{{ player.player_code|default:'TPL8-NEW' }}"
+     data-name="{{ player.name }}"
+     data-area="{{ player.get_area_display }}"
+     data-position="{{ player.position }}"
+     data-position-label="{{ player.get_position_display }}"
+     data-position-group="{{ player.position_group|default:'attack' }}"
+     data-dob="{{ player.dob|date:'d M Y' }}{% if player.age %} ({{ player.age }}y){% endif %}"
+     data-membership="{{ player.membership_number }}"
+     data-photo="{% if player.photo %}{{ player.photo.url }}{% endif %}"
+     data-crest="{% static 'united_logo_b.png' %}">
+  <div class="tpl-card-beams" aria-hidden="true"></div>
+  <div class="tpl-card-inner">
+    <div class="tpl-card-top">
+      <img src="{% static 'united_logo_b.png' %}" alt="United Thazhapra Crest" class="tpl-card-crest">
+      <div class="tpl-card-league">
+        <div class="tpl-card-league-eyebrow">United Thazhapra Presents</div>
+        <div class="tpl-card-league-title">Thazhapra Premier League</div>
+        <div class="tpl-card-season-wrap">
+          <span class="tpl-card-league-season">SEASON 8 • താര ലേലം</span>
+        </div>
+      </div>
+      <div class="tpl-card-code">
+        {{ player.player_code|default:"TPL8-NEW" }}
+      </div>
+    </div>
+
+    <div class="tpl-card-portrait-wrap">
+      <div class="tpl-card-photo-bg" {% if player.photo %}style="background-image: url('{{ player.photo.url }}');"{% endif %}>
+        {% if not player.photo %}
+          <i class="fa-solid fa-user tpl-card-photo-placeholder"></i>
+        {% endif %}
+      </div>
+
+      <div class="tpl-pos-shield pos-{{ player.position_group|default:'attack' }}">
+        <strong>{{ player.position }}</strong>
+        <span>POS</span>
+      </div>
+    </div>
+
+    <div class="tpl-card-identity">
+      <div class="tpl-card-name">{{ player.name }}</div>
+      <div class="tpl-card-pos-wrap">
+        <span class="tpl-card-position-full">{{ player.get_position_display }}</span>
+      </div>
+    </div>
+
+    <div class="tpl-card-meta">
+      <div class="tpl-card-meta-item full">
+        <span class="tpl-card-meta-label">ഏരിയ / AREA</span>
+        <span class="tpl-card-meta-val">{{ player.get_area_display }}</span>
+      </div>
+      <div class="tpl-card-meta-item">
+        <span class="tpl-card-meta-label">DOB / AGE</span>
+        <span class="tpl-card-meta-val">
+          {{ player.dob|date:"d M Y" }}{% if player.age %} ({{ player.age }}y){% endif %}
+        </span>
+      </div>
+      <div class="tpl-card-meta-item">
+        <span class="tpl-card-meta-label">MEMBERSHIP NO.</span>
+        <span class="tpl-card-meta-val mono">{{ player.membership_number }}</span>
+      </div>
+    </div>
+
+    <div class="tpl-card-footer">
+      <span>OFFICIAL PLAYER CARD</span>
+      <span>30 DEC • 8:30 PM</span>
+    </div>
+  </div>
+</div>

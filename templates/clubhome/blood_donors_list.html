@@ -1,0 +1,96 @@
+{% extends "clubhome/base.html" %}
+
+{% block content %}
+<style>
+    .donor-card {
+        border-radius: 14px;
+        transition: all .3s ease;
+    }
+    .donor-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 28px rgba(0,0,0,.1);
+    }
+    .blood-badge {
+        font-size: 1rem;
+        font-weight: 700;
+        padding: .4rem .8rem;
+        border-radius: 999px;
+    }
+</style>
+
+<div class="container mt-4">
+
+    <!-- HEADER -->
+    <div class="text-center mb-4">
+        <h2 class="fw-bold">🩸 Blood Donors List</h2>
+        <p class="text-muted">
+            A community resource — reach out responsibly
+        </p>
+    </div>
+
+    <!-- FILTER -->
+    <form method="get" class="d-flex justify-content-center mb-4 gap-2">
+    <select name="blood" class="form-select w-auto">
+        <option value="">All Blood Groups</option>
+
+        {% for bg in blood_groups %}
+            <option value="{{ bg }}"
+                {% if selected_blood == bg %}selected{% endif %}>
+                {{ bg }}
+            </option>
+        {% endfor %}
+    </select>
+
+    <button class="btn btn-danger">Filter</button>
+</form>
+
+    <!-- DONORS GRID -->
+    <div class="row g-4">
+
+        {% for d in donors %}
+        <div class="col-md-4 col-sm-6">
+            <div class="card donor-card h-100">
+
+                <div class="card-body text-center">
+
+                    {% if d.photo %}
+                        <img src="{{ d.photo.url }}"
+                             class="rounded-circle mb-3"
+                             style="width:90px;height:90px;object-fit:cover;">
+                    {% else %}
+                        <div class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center mb-3"
+                             style="width:90px;height:90px;font-size:1.5rem;">
+                            {{ d.full_name|first }}
+                        </div>
+                    {% endif %}
+
+                    <h5 class="fw-bold mb-1">{{ d.full_name }}</h5>
+
+                    <span class="blood-badge bg-danger text-white">
+                        {{ d.blood|default:d.other_blood }}
+                    </span>
+
+                    <p class="mt-3 mb-1">
+                        📞 <strong>{{ d.phone }}</strong>
+                    </p>
+
+                    {% if d.address %}
+                    <p class="text-muted small">
+                        📍 {{ d.address|truncatechars:40 }}
+                    </p>
+                    {% endif %}
+
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="text-center text-muted">
+            No donors found.
+        </div>
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

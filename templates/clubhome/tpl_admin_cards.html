@@ -1,0 +1,128 @@
+{% extends "clubhome/tpl_base.html" %}
+{% load static %}
+
+{% block title %}Admin Player Cards Download Studio — TPL Season 8{% endblock %}
+
+{% block content %}
+<section class="tpl-container">
+  <div class="tpl-page-head no-print">
+    <div>
+      <span class="mono" style="font-size: 0.72rem; color: var(--gold); letter-spacing: 0.14em; text-transform: uppercase;">
+        ADMIN CARD STUDIO // TPL SEASON 8
+      </span>
+      <h1>Download Player Cards <span style="color: var(--gold);">({{ filtered_count }})</span></h1>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 0.65rem;">
+      <a href="{% url 'tpl_players_list' %}" class="tpl-btn tpl-btn-ghost tpl-btn-sm">
+        <i class="fa-solid fa-table-list"></i> Back to Player Table
+      </a>
+      <a href="{% url 'tpl_export_excel' %}" class="tpl-btn tpl-btn-blue tpl-btn-sm">
+        <i class="fa-solid fa-file-excel"></i> Export Excel
+      </a>
+    </div>
+  </div>
+
+  <!-- Filter Cards by Area / Position -->
+  <form method="GET" class="tpl-filter-bar no-print">
+    <div class="tpl-filter-row">
+      <input type="text"
+             name="q"
+             value="{{ q }}"
+             class="tpl-input"
+             placeholder="Search player name, code, or membership no...">
+
+      <select name="area" class="tpl-input tpl-select">
+        <option value="">All Areas (എല്ലാ ഏരിയകളും)</option>
+        {% for code, label in area_choices %}
+          <option value="{{ code }}" {% if selected_area == code %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+
+      <div style="display: flex; gap: 0.5rem;">
+        <button type="submit" class="tpl-btn tpl-btn-gold tpl-btn-sm">Filter</button>
+        {% if q or selected_area or selected_position %}
+          <a href="{% url 'tpl_admin_cards' %}" class="tpl-btn tpl-btn-ghost tpl-btn-sm">Reset</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="tpl-pos-pills">
+      <a href="?q={{ q|urlencode }}&area={{ selected_area|urlencode }}"
+         class="tpl-pos-pill {% if not selected_position %}active{% endif %}">All Positions</a>
+      {% for pos_code, pos_label in position_choices %}
+        <a href="?q={{ q|urlencode }}&area={{ selected_area|urlencode }}&position={{ pos_code|urlencode }}"
+           class="tpl-pos-pill {% if selected_position == pos_code %}active{% endif %}">
+          {{ pos_code }} · {{ pos_label }}
+        </a>
+      {% endfor %}
+    </div>
+  </form>
+
+  {% if players %}
+    <!-- Bulk Admin Download Toolbar -->
+    <div class="tpl-studio-toolbar no-print">
+      <label class="tpl-check-label">
+        <input type="checkbox" id="selectAllCards" checked>
+        <span>Select All (<span id="selectedCount">{{ filtered_count }}</span> / {{ filtered_count }})</span>
+      </label>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 0.65rem;">
+        <button type="button"
+                id="downloadAllZipBtn"
+                class="tpl-btn tpl-btn-gold tpl-btn-sm"
+                onclick="downloadBulkTPLCards(false)">
+          <i class="fa-solid fa-file-zipper"></i> Download ALL Cards (ZIP)
+        </button>
+
+        <button type="button"
+                id="downloadSelectedZipBtn"
+                class="tpl-btn tpl-btn-blue tpl-btn-sm"
+                onclick="downloadBulkTPLCards(true)">
+          <i class="fa-solid fa-check-double"></i> Download Selected (ZIP)
+        </button>
+
+        <button type="button" class="tpl-btn tpl-btn-ghost tpl-btn-sm" onclick="window.print()">
+          <i class="fa-solid fa-print"></i> Print / Save PDF Sheet
+        </button>
+      </div>
+    </div>
+
+    <!-- Bulk Progress Bar -->
+    <div class="tpl-progress-bar no-print" id="bulkProgress">
+      <div class="mono" id="bulkProgressText" style="font-size: 0.82rem; color: var(--gold);">Preparing player cards...</div>
+      <div class="tpl-progress-track">
+        <div class="tpl-progress-fill" id="bulkProgressFill"></div>
+      </div>
+    </div>
+
+    <!-- All Generated Player Cards Grid -->
+    <div class="tpl-cards-grid">
+      {% for player in players %}
+        <div class="tpl-card-studio-item" data-code="{{ player.player_code }}" data-name="{{ player.name }}">
+          <div class="tpl-card-studio-controls no-print">
+            <label class="tpl-check-label">
+              <input type="checkbox" class="tpl-card-select" checked>
+              <span>{{ player.player_code }}</span>
+            </label>
+            <button type="button"
+                    class="tpl-btn tpl-btn-gold tpl-btn-sm"
+                    onclick="downloadTPLCard('admin-card-{{ player.pk }}', '{{ player.player_code|escapejs }}_{{ player.name|escapejs }}', this)">
+              <i class="fa-solid fa-download"></i> PNG
+            </button>
+          </div>
+
+          {% include "clubhome/partials/tpl_player_card_component.html" with player=player card_prefix="admin-card-" %}
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="tpl-panel" style="text-align: center; padding: 3.5rem 1.5rem;">
+      <i class="fa-solid fa-id-card" style="font-size: 2.5rem; color: var(--gold); margin-bottom: 1rem;"></i>
+      <h2 style="font-family: var(--font-display); font-size: 2rem; text-transform: uppercase;">No Player Cards Yet</h2>
+      <p style="color: var(--text-secondary); margin: 0.6rem 0 1.5rem;">Once players register for TPL Season 8, their downloadable HD Auction Cards will appear here.</p>
+      <a href="{% url 'tpl_hub' %}#register-form" class="tpl-btn tpl-btn-gold">Go to Player Registration</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

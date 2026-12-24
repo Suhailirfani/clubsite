@@ -1,0 +1,186 @@
+{% extends "clubhome/base.html" %}
+
+{% block content %}
+<style>
+    /* SAME STYLES — reused for consistency */
+    .form-container {
+        max-width: 650px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+    }
+
+    .form-header {
+        background: linear-gradient(135deg, #f59e0b 0%, #f97316 100%);
+        color: white;
+        padding: 2.5rem 2rem;
+        text-align: center;
+    }
+
+    .form-header h2 {
+        margin: 0;
+        font-weight: 700;
+        font-size: 1.8rem;
+    }
+
+    .form-header p {
+        margin-top: .5rem;
+        opacity: .95;
+    }
+
+    .form-body {
+        padding: 2rem;
+    }
+
+    label {
+        font-weight: 600;
+        margin-bottom: .5rem;
+        display: block;
+    }
+
+    .submit-btn {
+        background: linear-gradient(135deg, #16a34a 0%, #22c55e 100%);
+        border: none;
+        padding: 1rem;
+        font-size: 1.1rem;
+        font-weight: 600;
+        border-radius: 10px;
+        box-shadow: 0 4px 14px rgba(34,197,94,.4);
+    }
+
+    .back-btn {
+        background: #e5e7eb;
+        border-radius: 10px;
+        padding: .8rem 1rem;
+        font-weight: 600;
+        text-decoration: none;
+        color: #374151;
+        display: inline-block;
+    }
+
+    .back-btn:hover {
+        background: #d1d5db;
+    }
+</style>
+
+<div class="form-container">
+
+    <!-- HEADER -->
+    <div class="form-header">
+        <h2>✏️ Edit Membership Application</h2>
+        <p>Update details carefully — changes are saved immediately</p>
+    </div>
+
+    <!-- BODY -->
+    <div class="form-body">
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <!-- FULL NAME -->
+            <p>
+                <label>Full Name</label>
+                {{ form.full_name }}
+                {{ form.full_name.errors }}
+            </p>
+
+            <!-- DOB -->
+            <p>
+                <label>Date of Birth</label>
+                {{ form.date_of_birth }}
+                {{ form.date_of_birth.errors }}
+            </p>
+
+            <!-- PHONE -->
+            <p>
+                <label>Phone Number</label>
+                {{ form.phone }}
+                {{ form.phone.errors }}
+            </p>
+
+            <!-- ADDRESS -->
+            <p>
+                <label>Address</label>
+                {{ form.address }}
+            </p>
+
+            <!-- CURRENT PHOTO -->
+            {% if form.instance.photo %}
+            <p>
+                <label>Current Photo</label>
+                <img src="{{ form.instance.photo.url }}"
+                     class="img-thumbnail mb-2"
+                     style="max-width: 160px;">
+            </p>
+            {% endif %}
+
+            <!-- UPDATE PHOTO -->
+            <p>
+                <label>Update Photo (optional)</label>
+                {{ form.photo }}
+                {{ form.photo.errors }}
+            </p>
+
+            <!-- BLOOD GROUP -->
+            <p>
+                <label>Blood Group</label>
+                {{ form.blood }}
+            </p>
+
+            <!-- OTHER BLOOD -->
+            <p id="other_blood_group_field" style="display:none;">
+                <label>Specify Other Blood Group</label>
+                {{ form.other_blood }}
+            </p>
+
+            <!-- EDUCATION -->
+            <p>
+                <label>Education</label>
+                {{ form.education }}
+            </p>
+
+            <!-- TPL -->
+            <p style="background:#f0fdf4;padding:1rem;border-radius:12px;">
+                <label style="display:flex;gap:10px;align-items:center;">
+                    {{ form.participate_in_tpl }}
+                    ⚽ Participate in TPL (Thazhapra Football League)
+                </label>
+            </p>
+
+            <!-- ACTION BUTTONS -->
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn submit-btn w-100">
+                    💾 Update Application
+                </button>
+
+                <a href="{% url 'applications' %}" class="back-btn">
+                    ← Back to Applications
+                </a>
+            </div>
+
+        </form>
+    </div>
+
+</div>
+
+<script>
+    // Blood group toggle (same logic)
+    function toggleOtherBlood() {
+        const blood = document.getElementById("id_blood")?.value;
+        const other = document.getElementById("other_blood_group_field");
+        if (blood === "OTHER") {
+            other.style.display = "block";
+        } else {
+            other.style.display = "none";
+            if (document.getElementById("id_other_blood")) {
+                document.getElementById("id_other_blood").value = "";
+            }
+        }
+    }
+
+    toggleOtherBlood();
+    document.getElementById("id_blood")?.addEventListener("change", toggleOtherBlood);
+</script>
+
+{% endblock %}

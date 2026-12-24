@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+{% load static %}
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Thazhapra Premier League — Season 8 | United Thazhapra{% endblock %}</title>
+  <link rel="icon" type="image/png" href="{% static 'united_logo_b.png' %}">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;0,900;1,800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+Malayalam:wght@600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="{% static 'css/tpl.css' %}?v=3">
+  {% block extra_head %}{% endblock %}
+</head>
+
+<body>
+  <header class="tpl-header no-print">
+    <nav class="tpl-nav" aria-label="TPL Navigation">
+      <a href="{% url 'tpl_hub' %}" class="tpl-brand">
+        <img src="{% static 'united_logo_b.png' %}" alt="United Thazhapra Crest">
+        <span>
+          <span class="tpl-brand-title">Thazhapra Premier League</span>
+          <span class="tpl-brand-sub">Season 8 // താര ലേലം · United Thazhapra</span>
+        </span>
+      </a>
+
+      <div class="tpl-nav-links">
+        <a href="{% url 'landing' %}" class="tpl-nav-link">
+          <i class="fa-solid fa-house"></i> Club Home
+        </a>
+        <a href="{% url 'tpl_hub' %}" class="tpl-nav-link {% if request.resolver_match.url_name == 'tpl_hub' or request.resolver_match.url_name == 'tpl_register' %}active{% endif %}">
+          <i class="fa-solid fa-user-plus"></i> Player Registration
+        </a>
+        <a href="{% url 'tpl_players_list' %}" class="tpl-nav-link {% if request.resolver_match.url_name == 'tpl_players_list' %}active{% endif %}">
+          <i class="fa-solid fa-table-list"></i> Player List
+        </a>
+        {% if user.is_authenticated and user.is_staff %}
+          <a href="{% url 'tpl_admin_cards' %}" class="tpl-nav-link admin-pill {% if request.resolver_match.url_name == 'tpl_admin_cards' %}active{% endif %}">
+            <i class="fa-solid fa-id-card"></i> Download Cards (Admin)
+          </a>
+          <a href="{% url 'admin_dashboard' %}" class="tpl-nav-link">
+            <i class="fa-solid fa-gauge-high"></i> Admin Hub
+          </a>
+        {% elif not user.is_authenticated %}
+          <a href="{% url 'login' %}" class="tpl-nav-link">
+            <i class="fa-solid fa-right-to-bracket"></i> Admin Login
+          </a>
+        {% endif %}
+      </div>
+    </nav>
+  </header>
+
+  {% if messages %}
+    <div class="tpl-container tpl-messages no-print">
+      {% for message in messages %}
+        <div class="tpl-alert {% if message.tags == 'error' %}error{% endif %}">
+          <i class="fa-solid {% if message.tags == 'error' %}fa-circle-exclamation{% else %}fa-circle-check{% endif %}"></i>
+          <span>{{ message }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
+  <script src="{% static 'js/tpl_cards.js' %}?v=3" defer></script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+
+</html>

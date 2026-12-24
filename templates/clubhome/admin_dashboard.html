@@ -35,8 +35,32 @@
     </div>
     <div class="col-md-3">
         <div class="card shadow-sm p-3 text-center border-0" style="border-radius: 15px;">
+            <h5>TPL Season 8 Players</h5>
+            <h2 class="fw-bold text-danger">{{ tpl_players_count }}</h2>
+            <div class="d-flex flex-column gap-1 mt-2">
+                <a href="{% url 'tpl_admin_cards' %}" class="btn btn-sm btn-warning fw-bold">
+                    🪪 Download Player Cards
+                </a>
+                <a href="{% url 'tpl_players_list' %}" class="btn btn-sm btn-outline-dark">
+                    ⚽ TPL Player List Table
+                </a>
+                <a href="{% url 'tpl_export_excel' %}" class="btn btn-sm btn-outline-success">
+                    📊 Export TPL Excel
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card shadow-sm p-3 text-center border-0" style="border-radius: 15px;">
             <a href="{% url 'applications' %}" class="fw-bold text-secondary">
                 📋 View Applications
+            </a>
+            <a href="{% url 'blood_donors_list' %}" class="fw-bold text-secondary mt-2">
+                🩸 Blood Donors List
+            </a>
+            <a href="{% url 'tpl_hub' %}" class="fw-bold text-primary mt-2">
+                🏆 TPL Season 8 Portal
             </a>
         </div>
     </div>

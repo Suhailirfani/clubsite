@@ -1,8 +1,5 @@
 from django.contrib import admin
-
-# Register your models here.
-from django.contrib import admin
-from .models import MembershipApplication, Member
+from .models import MembershipApplication, Member, TPLPlayer
 
 
 @admin.register(MembershipApplication)
@@ -12,9 +9,14 @@ class MembershipApplicationAdmin(admin.ModelAdmin):
     search_fields = ('full_name', 'phone')
 
 
-
-
 @admin.register(Member)
 class MemberAdmin(admin.ModelAdmin):
     list_display = ('member_id', 'user', 'joined_at')
     search_fields = ('member_id', 'user__username', 'user__email')
+
+
+@admin.register(TPLPlayer)
+class TPLPlayerAdmin(admin.ModelAdmin):
+    list_display = ('player_code', 'name', 'area', 'position', 'dob', 'membership_number', 'registered_at')
+    list_filter = ('area', 'position')
+    search_fields = ('player_code', 'name', 'membership_number')

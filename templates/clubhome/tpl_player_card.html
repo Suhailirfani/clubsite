@@ -1,0 +1,53 @@
+{% extends "clubhome/tpl_base.html" %}
+{% load static %}
+
+{% block title %}{{ player.name }} ({{ player.player_code }}) — TPL Season 8 Player Card{% endblock %}
+
+{% block content %}
+<section class="tpl-container">
+  <div class="tpl-single-stage">
+    <div style="text-align: center;" class="no-print">
+      {% if just_created %}
+        <span class="tpl-kicker" style="background: rgba(16,185,129,0.18); border-color: rgba(16,185,129,0.5); color: #a7f3d0;">
+          <i class="fa-solid fa-circle-check"></i> Registration Confirmed — Official Card Generated!
+        </span>
+      {% else %}
+        <span class="tpl-kicker">
+          <i class="fa-solid fa-id-card"></i> Official TPL Season 8 Auction Card
+        </span>
+      {% endif %}
+      <h1 style="font-family: var(--font-display); font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 900; text-transform: uppercase; line-height: 0.95;">
+        <span class="ml">{{ player.name }}</span> <span style="color: var(--gold);">{{ player.player_code }}</span>
+      </h1>
+    </div>
+
+    {% include "clubhome/partials/tpl_player_card_component.html" with player=player card_id="singlePlayerCard" %}
+
+    <div class="tpl-single-actions no-print">
+      <button type="button"
+              class="tpl-btn tpl-btn-gold"
+              onclick="downloadTPLCard('singlePlayerCard', '{{ player.player_code|escapejs }}_{{ player.name|escapejs }}', this)">
+        <i class="fa-solid fa-download"></i> Download Player Card (HD PNG)
+      </button>
+
+      <button type="button" class="tpl-btn tpl-btn-blue" onclick="window.print()">
+        <i class="fa-solid fa-print"></i> Print / Save PDF
+      </button>
+
+      <a href="{% url 'tpl_players_list' %}" class="tpl-btn tpl-btn-ghost">
+        <i class="fa-solid fa-table-list"></i> Player List Table
+      </a>
+
+      <a href="{% url 'tpl_hub' %}#register-form" class="tpl-btn tpl-btn-ghost">
+        <i class="fa-solid fa-user-plus"></i> Register Another Player
+      </a>
+
+      {% if user.is_authenticated and user.is_staff %}
+        <a href="{% url 'tpl_admin_cards' %}" class="tpl-btn tpl-btn-crimson">
+          <i class="fa-solid fa-layer-group"></i> Admin: Download All Cards
+        </a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

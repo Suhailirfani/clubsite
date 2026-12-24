@@ -1,0 +1,283 @@
+{% extends "clubhome/tpl_base.html" %}
+{% load static %}
+
+{% block title %}TPL Season 8 — Player Registration (താര ലേലം) | United Thazhapra{% endblock %}
+
+{% block content %}
+<!-- HERO + SEASON 8 AUCTION POSTER -->
+<section class="tpl-hero">
+  <div class="tpl-container">
+    <div class="tpl-hero-grid">
+      <div>
+        <span class="tpl-kicker">
+          <i class="fa-solid fa-gavel"></i> Official Player Auction Registration
+        </span>
+        <h1 class="tpl-hero-title">
+          Thazhapra Premier League <span class="gold">Season 8</span>
+        </h1>
+        <div class="tpl-hero-ml">താര ലേലം — PLAYER AUCTION</div>
+        <p class="tpl-hero-desc">
+          Register yourself for the official <strong>TPL Season 8 Player Auction</strong>. Submit your player details, position, area, and photo to instantly generate your downloadable <strong>Official TPL Auction Player Card</strong>.
+        </p>
+
+        <div class="tpl-event-bar">
+          <span class="tpl-event-pill"><i class="fa-solid fa-calendar-days"></i> 30th December · Wednesday</span>
+          <span class="tpl-event-pill"><i class="fa-solid fa-clock"></i> 8:30 PM</span>
+          <span class="tpl-event-pill"><i class="fa-solid fa-location-dot"></i> Near United Thazhapra Club</span>
+          <span class="tpl-event-pill"><i class="fa-solid fa-indian-rupee-sign"></i> Base ₹100</span>
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 0.75rem;">
+          <a href="#register-form" class="tpl-btn tpl-btn-gold">
+            <i class="fa-solid fa-futbol"></i> Register Now
+          </a>
+          <a href="{% url 'tpl_players_list' %}" class="tpl-btn tpl-btn-ghost">
+            <i class="fa-solid fa-table-list"></i> View Player List ({{ stats.total }})
+          </a>
+          {% if user.is_authenticated and user.is_staff %}
+            <a href="{% url 'tpl_admin_cards' %}" class="tpl-btn tpl-btn-crimson">
+              <i class="fa-solid fa-download"></i> Admin: Download All Cards
+            </a>
+          {% endif %}
+        </div>
+
+        <div class="tpl-stats-strip">
+          <div class="tpl-stat-box">
+            <strong>{{ stats.total }}</strong>
+            <span>Registered Players</span>
+          </div>
+          <div class="tpl-stat-box">
+            <strong>{{ stats.gk }}</strong>
+            <span>Goalkeepers</span>
+          </div>
+          <div class="tpl-stat-box">
+            <strong>{{ stats.attack }}</strong>
+            <span>Forwards &amp; Wings</span>
+          </div>
+          <div class="tpl-stat-box">
+            <strong>{{ stats.defense }}</strong>
+            <span>Defenders</span>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="tpl-poster-card">
+          <img src="{% static 'images/tpl_season8_poster.jpg' %}" alt="United Thazhapra Presents Thazhapra Premier League Season 8 Player Auction താര ലേലം Poster">
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REGISTRATION FORM + LIVE PLAYER CARD PREVIEW -->
+<section class="tpl-reg-section" id="register-form">
+  <div class="tpl-container">
+    <div class="tpl-reg-grid">
+      <!-- Form Panel -->
+      <div class="tpl-panel">
+        <div class="tpl-panel-head">
+          <div>
+            <span class="mono" style="font-size: 0.72rem; color: var(--gold); letter-spacing: 0.12em;">TPL SEASON 8 // ENTRY FORM</span>
+            <h2>Player Registration Form</h2>
+          </div>
+          <span class="tpl-badge attack">Instant Card</span>
+        </div>
+
+        {% if form.non_field_errors %}
+          <div class="tpl-alert error" style="margin-bottom: 1rem;">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            <span>{{ form.non_field_errors|join:", " }}</span>
+          </div>
+        {% endif %}
+
+        <form method="POST" enctype="multipart/form-data" novalidate>
+          {% csrf_token %}
+          <div class="tpl-form-grid">
+            <!-- പേര് (Name) -->
+            <div class="tpl-field full">
+              <label for="id_name" class="ml">പേര് (Player Name) <span class="req">*</span></label>
+              {{ form.name }}
+              {% if form.name.errors %}<ul class="tpl-error">{{ form.name.errors }}</ul>{% endif %}
+            </div>
+
+            <!-- ഏരിയ (Area) -->
+            <div class="tpl-field">
+              <label for="id_area" class="ml">ഏരിയ (Area) <span class="req">*</span></label>
+              {{ form.area }}
+              {% if form.area.errors %}<ul class="tpl-error">{{ form.area.errors }}</ul>{% endif %}
+            </div>
+
+            <!-- Football Position -->
+            <div class="tpl-field">
+              <label for="id_position" class="ml">Football Position <span class="req">*</span></label>
+              {{ form.position }}
+              {% if form.position.errors %}<ul class="tpl-error">{{ form.position.errors }}</ul>{% endif %}
+            </div>
+
+            <!-- DOB -->
+            <div class="tpl-field">
+              <label for="id_dob">Date of Birth (DOB) <span class="req">*</span></label>
+              {{ form.dob }}
+              {% if form.dob.errors %}<ul class="tpl-error">{{ form.dob.errors }}</ul>{% endif %}
+            </div>
+
+            <!-- Membership Number -->
+            <div class="tpl-field">
+              <label for="id_membership_number">Membership Number <span class="req">*</span></label>
+              {{ form.membership_number }}
+              {% if form.membership_number.errors %}<ul class="tpl-error">{{ form.membership_number.errors }}</ul>{% endif %}
+            </div>
+
+            <!-- Photo Upload + Optional Camera -->
+            <div class="tpl-field full">
+              <label for="id_photo">Photo Upload (For Auction Player Card) <span class="req">*</span></label>
+              <div class="tpl-photo-box">
+                <video id="tplCamVideo" autoplay playsinline style="display:none; width:100%; max-width:260px; border-radius:12px;"></video>
+                <canvas id="tplCamCanvas" style="display:none;"></canvas>
+
+                <div class="tpl-photo-actions">
+                  <label for="id_photo" class="tpl-btn tpl-btn-blue tpl-btn-sm" style="margin: 0; cursor: pointer;">
+                    <i class="fa-solid fa-upload"></i> Upload Photo
+                  </label>
+                  <button type="button" id="tplOpenCamBtn" class="tpl-btn tpl-btn-ghost tpl-btn-sm">
+                    <i class="fa-solid fa-camera"></i> Use Camera
+                  </button>
+                  <button type="button" id="tplCaptureBtn" class="tpl-btn tpl-btn-gold tpl-btn-sm" style="display:none;">
+                    <i class="fa-solid fa-circle-dot"></i> Capture
+                  </button>
+                  <span id="tplPhotoFileName" class="mono" style="font-size: 0.76rem; color: var(--text-secondary);">No photo selected</span>
+                </div>
+                <input type="file" name="photo" id="id_photo" accept="image/*" class="tpl-file-input" required>
+                <span class="mono" style="font-size: 0.7rem; color: var(--muted);">
+                  Tip: Use a clear front-facing portrait photo. Auto-optimized for HD Player Card generation.
+                </span>
+              </div>
+              {% if form.photo.errors %}<ul class="tpl-error">{{ form.photo.errors }}</ul>{% endif %}
+            </div>
+          </div>
+
+          <button type="submit" class="tpl-btn tpl-btn-gold" style="width: 100%; margin-top: 1.5rem; padding: 1rem;">
+            <i class="fa-solid fa-bolt"></i> Register &amp; Generate Player Card
+          </button>
+        </form>
+      </div>
+
+      <!-- Live Player Card Preview -->
+      <div class="tpl-preview-sticky">
+        <span class="mono" style="font-size: 0.72rem; color: var(--gold); letter-spacing: 0.14em; text-transform: uppercase;">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> Live Player Card Preview
+        </span>
+
+        <div class="tpl-auction-card" aria-label="Live Player Card Preview">
+          <div class="tpl-card-beams" aria-hidden="true"></div>
+          <div class="tpl-card-inner">
+            <div class="tpl-card-top">
+              <img src="{% static 'united_logo_b.png' %}" alt="United Thazhapra Crest" class="tpl-card-crest">
+              <div class="tpl-card-league">
+                <div class="tpl-card-league-eyebrow">United Thazhapra Presents</div>
+                <div class="tpl-card-league-title">Thazhapra Premier League</div>
+                <div class="tpl-card-season-wrap">
+                  <span class="tpl-card-league-season">SEASON 8 • താര ലേലം</span>
+                </div>
+              </div>
+              <div class="tpl-card-code">TPL8-NEW</div>
+            </div>
+
+            <div class="tpl-card-portrait-wrap">
+              <div class="tpl-card-photo-bg" id="previewPhotoBg">
+                <i class="fa-solid fa-user tpl-card-photo-placeholder"></i>
+              </div>
+              <div class="tpl-pos-shield pos-attack" id="previewPosShield">
+                <strong id="previewPosCode">POS</strong>
+                <span>POS</span>
+              </div>
+            </div>
+
+            <div class="tpl-card-identity">
+              <div class="tpl-card-name" id="previewName">PLAYER NAME</div>
+              <div class="tpl-card-pos-wrap">
+                <span class="tpl-card-position-full" id="previewPosFull">Select Position</span>
+              </div>
+            </div>
+
+            <div class="tpl-card-meta">
+              <div class="tpl-card-meta-item full">
+                <span class="tpl-card-meta-label">ഏരിയ / AREA</span>
+                <span class="tpl-card-meta-val" id="previewArea">ഏരിയ തിരഞ്ഞെടുക്കുക</span>
+              </div>
+              <div class="tpl-card-meta-item">
+                <span class="tpl-card-meta-label">DOB / AGE</span>
+                <span class="tpl-card-meta-val" id="previewDob">DD MMM YYYY</span>
+              </div>
+              <div class="tpl-card-meta-item">
+                <span class="tpl-card-meta-label">MEMBERSHIP NO.</span>
+                <span class="tpl-card-meta-val mono" id="previewMem">UT-XXXX</span>
+              </div>
+            </div>
+
+            <div class="tpl-card-footer">
+              <span>OFFICIAL PLAYER CARD</span>
+              <span>30 DEC • 8:30 PM</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {% if recent_players %}
+      <div style="margin-top: 3.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.2rem;">
+          <div>
+            <span class="mono" style="font-size: 0.72rem; color: var(--gold); letter-spacing: 0.12em;">LATEST ENTRIES</span>
+            <h2 style="font-family: var(--font-display); font-size: 2.2rem; font-weight: 900; text-transform: uppercase;">Recently Registered Players</h2>
+          </div>
+          <a href="{% url 'tpl_players_list' %}" class="tpl-btn tpl-btn-ghost tpl-btn-sm">
+            Full Player List Table <i class="fa-solid fa-arrow-right"></i>
+          </a>
+        </div>
+
+        <div class="tpl-table-wrap">
+          <div class="tpl-table-scroll">
+            <table class="tpl-table">
+              <thead>
+                <tr>
+                  <th>Code</th>
+                  <th>പേര് (Player)</th>
+                  <th>ഏരിയ (Area)</th>
+                  <th>Position</th>
+                  <th>Membership No.</th>
+                  <th>Card</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for p in recent_players %}
+                  <tr>
+                    <td class="mono" style="color: var(--gold); font-weight: 700;">{{ p.player_code }}</td>
+                    <td>
+                      <div class="tpl-player-cell">
+                        {% if p.photo %}
+                          <img src="{{ p.photo.url }}" alt="{{ p.name }}" class="tpl-avatar">
+                        {% endif %}
+                        <strong class="ml">{{ p.name }}</strong>
+                      </div>
+                    </td>
+                    <td class="ml">{{ p.get_area_display }}</td>
+                    <td><span class="tpl-badge {{ p.position_group }}">{{ p.position }} · {{ p.get_position_display }}</span></td>
+                    <td class="mono">{{ p.membership_number }}</td>
+                    <td>
+                      <a href="{% url 'tpl_player_card' p.pk %}" class="tpl-btn tpl-btn-gold tpl-btn-sm">
+                        <i class="fa-solid fa-id-card"></i> View Card
+                      </a>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

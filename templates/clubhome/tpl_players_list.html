@@ -1,0 +1,194 @@
+{% extends "clubhome/tpl_base.html" %}
+{% load static %}
+
+{% block title %}TPL Season 8 — Registered Players Table | United Thazhapra{% endblock %}
+
+{% block content %}
+<section class="tpl-container" style="padding-bottom: 4rem;">
+  <div class="tpl-page-head">
+    <div>
+      <span class="mono" style="font-size: 0.72rem; color: var(--gold); letter-spacing: 0.14em; text-transform: uppercase;">
+        TPL SEASON 8 // താര ലേലം AUCTION ROSTER
+      </span>
+      <h1>Registered Players <span style="color: var(--gold);">({{ filtered_count }})</span></h1>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 0.65rem;">
+      <a href="{% url 'tpl_hub' %}#register-form" class="tpl-btn tpl-btn-gold tpl-btn-sm">
+        <i class="fa-solid fa-user-plus"></i> + New Player Registration
+      </a>
+      {% if user.is_authenticated and user.is_staff %}
+        <a href="{% url 'tpl_admin_cards' %}{% if selected_area or selected_position or q %}?q={{ q|urlencode }}&area={{ selected_area|urlencode }}&position={{ selected_position|urlencode }}{% endif %}" class="tpl-btn tpl-btn-crimson tpl-btn-sm">
+          <i class="fa-solid fa-file-zipper"></i> Admin: Download Player Cards
+        </a>
+        <a href="{% url 'tpl_export_excel' %}" class="tpl-btn tpl-btn-blue tpl-btn-sm">
+          <i class="fa-solid fa-file-excel"></i> Export Excel
+        </a>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Position Summary Stats -->
+  <div class="tpl-stats-strip" style="margin-top: 0; margin-bottom: 1.4rem;">
+    <div class="tpl-stat-box">
+      <strong>{{ stats.total }}</strong>
+      <span>Total Auction Pool</span>
+    </div>
+    <div class="tpl-stat-box">
+      <strong>{{ stats.gk }}</strong>
+      <span>ഗോൾ കീപ്പർ (GK)</span>
+    </div>
+    <div class="tpl-stat-box">
+      <strong>{{ stats.attack }}</strong>
+      <span>Forwards &amp; Wings</span>
+    </div>
+    <div class="tpl-stat-box">
+      <strong>{{ stats.defense }}</strong>
+      <span>Defenders (CB/RB/LB)</span>
+    </div>
+  </div>
+
+  <!-- Search & Filter Bar -->
+  <form method="GET" class="tpl-filter-bar">
+    <div class="tpl-filter-row">
+      <input type="text"
+             name="q"
+             value="{{ q }}"
+             class="tpl-input"
+             placeholder="Search by പേര് / Name, Membership No., or TPL Code...">
+
+      <select name="area" class="tpl-input tpl-select">
+        <option value="">All Areas (എല്ലാ ഏരിയകളും)</option>
+        {% for code, label in area_choices %}
+          <option value="{{ code }}" {% if selected_area == code %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+
+      <div style="display: flex; gap: 0.5rem;">
+        <button type="submit" class="tpl-btn tpl-btn-gold tpl-btn-sm">
+          <i class="fa-solid fa-magnifying-glass"></i> Filter
+        </button>
+        {% if q or selected_area or selected_position %}
+          <a href="{% url 'tpl_players_list' %}" class="tpl-btn tpl-btn-ghost tpl-btn-sm">Reset</a>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if selected_position %}
+      <input type="hidden" name="position" value="{{ selected_position }}">
+    {% endif %}
+
+    <!-- Position Quick Filter Pills -->
+    <div class="tpl-pos-pills" aria-label="Filter by Football Position">
+      <a href="?q={{ q|urlencode }}&area={{ selected_area|urlencode }}"
+         class="tpl-pos-pill {% if not selected_position %}active{% endif %}">All Positions</a>
+      {% for pos_code, pos_label in position_choices %}
+        <a href="?q={{ q|urlencode }}&area={{ selected_area|urlencode }}&position={{ pos_code|urlencode }}"
+           class="tpl-pos-pill {% if selected_position == pos_code %}active{% endif %}">
+          {{ pos_code }} · {{ pos_label }}
+        </a>
+      {% endfor %}
+    </div>
+  </form>
+
+  <!-- Players Table -->
+  <div class="tpl-table-wrap">
+    <div class="tpl-table-scroll">
+      <table class="tpl-table">
+        <thead>
+          <tr>
+            <th># / Code</th>
+            <th>പേര് (Player)</th>
+            <th>ഏരിയ (Area)</th>
+            <th>Position</th>
+            <th>DOB / Age</th>
+            <th>Membership No.</th>
+            <th>Player Card &amp; Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for player in players %}
+            <tr>
+              <td>
+                <div class="mono" style="color: var(--gold); font-weight: 700;">{{ player.player_code }}</div>
+                <div class="mono" style="font-size: 0.7rem; color: var(--muted);">#{{ forloop.counter }}</div>
+              </td>
+              <td>
+                <div class="tpl-player-cell">
+                  {% if player.photo %}
+                    <img src="{{ player.photo.url }}" alt="{{ player.name }}" class="tpl-avatar">
+                  {% else %}
+                    <div class="tpl-avatar" style="display:flex;align-items:center;justify-content:center;color:var(--muted);">
+                      <i class="fa-solid fa-user"></i>
+                    </div>
+                  {% endif %}
+                  <div>
+                    <strong class="ml" style="font-size: 1rem;">{{ player.name }}</strong>
+                  </div>
+                </div>
+              </td>
+              <td class="ml">{{ player.get_area_display }}</td>
+              <td>
+                <span class="tpl-badge {{ player.position_group }}">
+                  {{ player.position }} · {{ player.get_position_display }}
+                </span>
+              </td>
+              <td>
+                <div>{{ player.dob|date:"d M Y" }}</div>
+                {% if player.age %}
+                  <div class="mono" style="font-size: 0.74rem; color: var(--muted);">{{ player.age }} yrs</div>
+                {% endif %}
+              </td>
+              <td class="mono" style="font-weight: 600;">{{ player.membership_number }}</td>
+              <td>
+                <div class="tpl-row-actions">
+                  <a href="{% url 'tpl_player_card' player.pk %}" class="tpl-btn tpl-btn-ghost tpl-btn-sm" title="View Player Card">
+                    <i class="fa-solid fa-id-card"></i> Card
+                  </a>
+                  <button type="button"
+                          class="tpl-btn tpl-btn-gold tpl-btn-sm"
+                          title="Download Player Card PNG"
+                          data-code="{{ player.player_code }}"
+                          data-name="{{ player.name }}"
+                          data-area="{{ player.get_area_display }}"
+                          data-position="{{ player.position }}"
+                          data-position-label="{{ player.get_position_display }}"
+                          data-position-group="{{ player.position_group }}"
+                          data-dob="{{ player.dob|date:'d M Y' }}{% if player.age %} ({{ player.age }}y){% endif %}"
+                          data-membership="{{ player.membership_number }}"
+                          data-photo="{% if player.photo %}{{ player.photo.url }}{% endif %}"
+                          data-crest="{% static 'united_logo_b.png' %}"
+                          onclick="downloadTPLCardFromDataset(this, '{{ player.player_code|escapejs }}_{{ player.name|escapejs }}')">
+                    <i class="fa-solid fa-download"></i> PNG
+                  </button>
+                  {% if user.is_authenticated and user.is_staff %}
+                    <form method="POST"
+                          action="{% url 'tpl_delete_player' player.pk %}"
+                          onsubmit="return confirm('Delete {{ player.name|escapejs }} from TPL Season 8 list?');"
+                          style="display: inline;">
+                      {% csrf_token %}
+                      <button type="submit" class="tpl-btn tpl-btn-crimson tpl-btn-sm" title="Remove Player">
+                        <i class="fa-solid fa-trash"></i>
+                      </button>
+                    </form>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="7" style="text-align: center; padding: 3rem 1rem; color: var(--muted);">
+                <i class="fa-solid fa-futbol" style="font-size: 2rem; margin-bottom: 0.75rem; color: var(--gold); display: block;"></i>
+                No players registered matching your filter yet.
+                <div style="margin-top: 1rem;">
+                  <a href="{% url 'tpl_hub' %}#register-form" class="tpl-btn tpl-btn-gold tpl-btn-sm">Register First Player</a>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}
