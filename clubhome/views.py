@@ -423,6 +423,11 @@ def tpl_hub(request):
         form = TPLPlayerRegistrationForm(request.POST, request.FILES)
         if form.is_valid():
             player = form.save()
+            # Allow the player who just registered in this session to view/download their own generated card
+            my_ids = request.session.get("my_tpl_player_ids", [])
+            if player.pk not in my_ids:
+                my_ids.append(player.pk)
+                request.session["my_tpl_player_ids"] = my_ids
             messages.success(
                 request,
                 f"Registration successful! {player.name} ({player.player_code}) is officially in the TPL Season 8 Auction Pool."
@@ -431,7 +436,7 @@ def tpl_hub(request):
     else:
         form = TPLPlayerRegistrationForm(initial=initial)
 
-    recent_players = TPLPlayer.objects.all()[:6]
+    recent_players = TPLPlayer.objects.all()[:6] if (request.user.is_authenticated and request.user.is_staff) else []
     context = {
         "form": form,
         "stats": _tpl_stats(),
@@ -443,7 +448,13 @@ def tpl_hub(request):
 
 
 def tpl_player_card(request, pk):
-    """Generated official TPL Season 8 Auction Player Card with HD PNG download."""
+    """Generated official TPL Season 8 Auction Player Card (Admin-only, or registrant's own session card)."""
+    is_staff = request.user.is_authenticated and request.user.is_staff
+    own_ids = request.session.get("my_tpl_player_ids", [])
+    if not is_staff and pk not in own_ids:
+        messages.error(request, "Only club admins can view registered player cards.")
+        return redirect("login")
+
     player = get_object_or_404(TPLPlayer, pk=pk)
     just_created = request.GET.get("created") == "1"
     return render(request, "clubhome/tpl_player_card.html", {
@@ -452,8 +463,9 @@ def tpl_player_card(request, pk):
     })
 
 
+@staff_member_required(login_url="login")
 def tpl_players_list(request):
-    """Filterable & searchable TPL Season 8 registered players table."""
+    """Admin-only filterable & searchable TPL Season 8 registered players table."""
     players = TPLPlayer.objects.all()
 
     q = request.GET.get("q", "").strip()
@@ -483,10 +495,16 @@ def tpl_players_list(request):
     })
 
 
-@staff_member_required
+@staff_member_required(login_url="login")
 def tpl_admin_cards(request):
     """Admin Player Card Download Studio: single PNG, bulk ZIP, and print/PDF sheets."""
     players = TPLPlayer.objects.all()
+
+    ids_param = request.GET.get("ids", "").strip()
+    if ids_param:
+        id_list = [int(i) for i in ids_param.split(",") if i.strip().isdigit()]
+        if id_list:
+            players = players.filter(pk__in=id_list)
 
     selected_area = request.GET.get("area", "").strip()
     selected_position = request.GET.get("position", "").strip()
@@ -510,12 +528,13 @@ def tpl_admin_cards(request):
         "q": q,
         "selected_area": selected_area,
         "selected_position": selected_position,
+        "ids_param": ids_param,
         "area_choices": TPLPlayer.AREA_CHOICES,
         "position_choices": TPLPlayer.POSITION_CHOICES,
     })
 
 
-@staff_member_required
+@staff_member_required(login_url="login")
 def tpl_export_excel(request):
     """Export all registered TPL Season 8 players to Excel with embedded photos."""
     wb = Workbook()
@@ -575,7 +594,7 @@ def tpl_export_excel(request):
     return response
 
 
-@staff_member_required
+@staff_member_required(login_url="login")
 def tpl_delete_player(request, pk):
     """Allow staff admins to remove a duplicate or invalid TPL player entry."""
     player = get_object_or_404(TPLPlayer, pk=pk)

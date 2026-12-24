@@ -34,15 +34,14 @@
         <i class="fa-solid fa-print"></i> Print / Save PDF
       </button>
 
-      <a href="{% url 'tpl_players_list' %}" class="tpl-btn tpl-btn-ghost">
-        <i class="fa-solid fa-table-list"></i> Player List Table
-      </a>
-
       <a href="{% url 'tpl_hub' %}#register-form" class="tpl-btn tpl-btn-ghost">
         <i class="fa-solid fa-user-plus"></i> Register Another Player
       </a>
 
       {% if user.is_authenticated and user.is_staff %}
+        <a href="{% url 'tpl_players_list' %}" class="tpl-btn tpl-btn-ghost">
+          <i class="fa-solid fa-table-list"></i> Player List Table
+        </a>
         <a href="{% url 'tpl_admin_cards' %}" class="tpl-btn tpl-btn-crimson">
           <i class="fa-solid fa-layer-group"></i> Admin: Download All Cards
         </a>

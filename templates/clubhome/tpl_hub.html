@@ -31,10 +31,10 @@
           <a href="#register-form" class="tpl-btn tpl-btn-gold">
             <i class="fa-solid fa-futbol"></i> Register Now
           </a>
-          <a href="{% url 'tpl_players_list' %}" class="tpl-btn tpl-btn-ghost">
-            <i class="fa-solid fa-table-list"></i> View Player List ({{ stats.total }})
-          </a>
           {% if user.is_authenticated and user.is_staff %}
+            <a href="{% url 'tpl_players_list' %}" class="tpl-btn tpl-btn-ghost">
+              <i class="fa-solid fa-table-list"></i> View Player List ({{ stats.total }})
+            </a>
             <a href="{% url 'tpl_admin_cards' %}" class="tpl-btn tpl-btn-crimson">
               <i class="fa-solid fa-download"></i> Admin: Download All Cards
             </a>
@@ -225,7 +225,7 @@
       </div>
     </div>
 
-    {% if recent_players %}
+    {% if user.is_authenticated and user.is_staff and recent_players %}
       <div style="margin-top: 3.5rem;">
         <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.2rem;">
           <div>

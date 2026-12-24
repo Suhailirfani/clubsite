@@ -33,7 +33,9 @@
 
       <ul class="nav-links">
         <li><a href="{% url 'tpl_hub' %}" style="color: var(--volt); font-weight: 700;">TPL Season 8</a></li>
-        <li><a href="{% url 'tpl_players_list' %}">TPL Players</a></li>
+        {% if user.is_authenticated and user.is_staff %}
+          <li><a href="{% url 'tpl_players_list' %}">TPL Players</a></li>
+        {% endif %}
         <li><a href="#culture">Kit &amp; Culture</a></li>
         <li>
           <a href="{% url 'blood_donors_list' %}" class="nav-blood">
@@ -68,7 +70,9 @@
     <ul class="mobile-drawer-links">
       <li><a href="#home">Home <span class="idx">01</span></a></li>
       <li><a href="{% url 'tpl_hub' %}" style="color: var(--volt);">TPL Season 8 Register <span class="idx">02</span></a></li>
-      <li><a href="{% url 'tpl_players_list' %}">TPL Player List <span class="idx">03</span></a></li>
+      {% if user.is_authenticated and user.is_staff %}
+        <li><a href="{% url 'tpl_players_list' %}">TPL Player List <span class="idx">03</span></a></li>
+      {% endif %}
       <li><a href="#culture">Kit &amp; Manifesto <span class="idx">04</span></a></li>
       <li><a href="{% url 'blood_donors_list' %}">Blood Squad <span class="idx">05</span></a></li>
       <li><a href="#contact">Contact <span class="idx">06</span></a></li>
@@ -315,9 +319,11 @@
                 <a href="{% url 'tpl_hub' %}" class="btn btn-volt" style="padding: 0.72rem 1.25rem; font-size: 0.96rem;">
                   Register Player <i class="fa-solid fa-arrow-right"></i>
                 </a>
-                <a href="{% url 'tpl_players_list' %}" class="btn btn-ghost" style="padding: 0.72rem 1.1rem; font-size: 0.96rem;">
-                  Player List
-                </a>
+                {% if user.is_authenticated and user.is_staff %}
+                  <a href="{% url 'tpl_players_list' %}" class="btn btn-ghost" style="padding: 0.72rem 1.1rem; font-size: 0.96rem;">
+                    Player List
+                  </a>
+                {% endif %}
               </div>
             </div>
           </article>
@@ -676,7 +682,9 @@
           <h4>Club Portal</h4>
           <ul>
             <li><a href="{% url 'tpl_hub' %}">TPL Season 8 Player Registration</a></li>
-            <li><a href="{% url 'tpl_players_list' %}">TPL Registered Players Table</a></li>
+            {% if user.is_authenticated and user.is_staff %}
+              <li><a href="{% url 'tpl_players_list' %}">TPL Registered Players Table</a></li>
+            {% endif %}
             <li><a href="{% url 'apply' %}">Apply for Club Membership</a></li>
             <li><a href="{% url 'blood_donors_list' %}">Blood Donors Directory</a></li>
             {% if user.is_authenticated %}

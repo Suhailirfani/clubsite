@@ -463,14 +463,19 @@
     }
   };
 
-  // Admin Bulk ZIP Download (All or Selected cards)
+  // Admin Bulk ZIP Download (works on BOTH Card Studio and Player List Table)
   window.downloadBulkTPLCards = async function (onlySelected) {
     if (typeof JSZip === 'undefined') {
       alert('ZIP library failed to load. Please refresh and try again.');
       return;
     }
 
-    const items = Array.from(document.querySelectorAll('.tpl-card-studio-item'));
+    // Support both Card Studio items (.tpl-card-studio-item) and Table rows (.tpl-bulk-row)
+    let items = Array.from(document.querySelectorAll('.tpl-card-studio-item'));
+    if (!items.length) {
+      items = Array.from(document.querySelectorAll('.tpl-bulk-row'));
+    }
+
     const targets = onlySelected
       ? items.filter((item) => {
           const cb = item.querySelector('.tpl-card-select');
@@ -479,9 +484,12 @@
       : items;
 
     if (!targets.length) {
-      alert('No player cards selected to download.');
+      alert('No players selected to download. Tick at least one player checkbox or click Download ALL.');
       return;
     }
+
+    const groupByPosCb = document.getElementById('groupByPosition');
+    const groupByPos = Boolean(groupByPosCb && groupByPosCb.checked);
 
     const progressBox = document.getElementById('bulkProgress');
     const progressText = document.getElementById('bulkProgressText');
@@ -495,32 +503,40 @@
 
     try {
       const zip = new JSZip();
-      const folder = zip.folder('TPL_Season8_Player_Cards');
+      const rootFolder = zip.folder('TPL_Season8_Player_Cards');
 
       for (let i = 0; i < targets.length; i++) {
         const item = targets[i];
-        const cardEl = item.querySelector('.tpl-auction-card');
-        const data = extractDataFromElement(cardEl);
+        const dataEl = item.querySelector('.tpl-auction-card') || item;
+        const data = extractDataFromElement(dataEl);
 
         if (progressText) {
-          progressText.textContent = `Rendering HD Player Card ${i + 1} of ${targets.length} — ${data.code} (${data.name})...`;
+          progressText.textContent = `Generating HD Player Card ${i + 1} of ${targets.length} — ${data.code} (${data.name})...`;
         }
         if (progressFill) {
           progressFill.style.width = `${Math.round(((i + 1) / targets.length) * 90)}%`;
         }
 
         const blob = await renderTPLCardToBlob(data);
-        folder.file(`${sanitizeFilename(data.code)}_${sanitizeFilename(data.name)}.png`, blob);
+        const fileName = `${sanitizeFilename(data.code)}_${sanitizeFilename(data.name)}.png`;
+        if (groupByPos && data.position) {
+          rootFolder.folder(sanitizeFilename(data.position)).file(fileName, blob);
+        } else {
+          rootFolder.file(fileName, blob);
+        }
       }
 
       if (progressText) progressText.textContent = 'Packaging ZIP archive...';
       if (progressFill) progressFill.style.width = '100%';
 
       const zipBlob = await zip.generateAsync({ type: 'blob' });
-      triggerDownload(zipBlob, 'TPL_Season8_Player_Cards.zip');
+      const zipName = groupByPos
+        ? 'TPL_Season8_Player_Cards_By_Position.zip'
+        : 'TPL_Season8_Player_Cards.zip';
+      triggerDownload(zipBlob, zipName);
 
       if (progressText) {
-        progressText.textContent = `Done! Downloaded ${targets.length} HD Player Card(s) in TPL_Season8_Player_Cards.zip`;
+        progressText.textContent = `Done! Downloaded ${targets.length} HD Player Card(s) in ${zipName}`;
       }
     } catch (err) {
       alert('Bulk card download failed: ' + err.message);

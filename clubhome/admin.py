@@ -1,4 +1,6 @@
 from django.contrib import admin
+from django.shortcuts import redirect
+from django.urls import reverse
 from .models import MembershipApplication, Member, TPLPlayer
 
 
@@ -20,3 +22,10 @@ class TPLPlayerAdmin(admin.ModelAdmin):
     list_display = ('player_code', 'name', 'area', 'position', 'dob', 'membership_number', 'registered_at')
     list_filter = ('area', 'position')
     search_fields = ('player_code', 'name', 'membership_number')
+    actions = ['bulk_download_player_cards']
+
+    @admin.action(description="Bulk Download Selected Player Cards (ZIP Studio)")
+    def bulk_download_player_cards(self, request, queryset):
+        ids = ",".join(str(pk) for pk in queryset.values_list("pk", flat=True))
+        url = f"{reverse('tpl_admin_cards')}?ids={ids}"
+        return redirect(url)

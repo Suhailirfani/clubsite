@@ -62,17 +62,24 @@
   {% if players %}
     <!-- Bulk Admin Download Toolbar -->
     <div class="tpl-studio-toolbar no-print">
-      <label class="tpl-check-label">
-        <input type="checkbox" id="selectAllCards" checked>
-        <span>Select All (<span id="selectedCount">{{ filtered_count }}</span> / {{ filtered_count }})</span>
-      </label>
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 1.1rem;">
+        <label class="tpl-check-label">
+          <input type="checkbox" id="selectAllCards" checked>
+          <span>Select All (<span id="selectedCount">{{ filtered_count }}</span> / {{ filtered_count }})</span>
+        </label>
+
+        <label class="tpl-check-label" title="Organize ZIP into folders by Football Position (GK/, CF/, CB/...)">
+          <input type="checkbox" id="groupByPosition">
+          <span>Group ZIP by Position</span>
+        </label>
+      </div>
 
       <div style="display: flex; flex-wrap: wrap; gap: 0.65rem;">
         <button type="button"
                 id="downloadAllZipBtn"
                 class="tpl-btn tpl-btn-gold tpl-btn-sm"
                 onclick="downloadBulkTPLCards(false)">
-          <i class="fa-solid fa-file-zipper"></i> Download ALL Cards (ZIP)
+          <i class="fa-solid fa-file-zipper"></i> Bulk Download ALL ({{ filtered_count }} ZIP)
         </button>
 
         <button type="button"

@@ -91,12 +91,56 @@
     </div>
   </form>
 
+  {% if user.is_authenticated and user.is_staff and players %}
+    <!-- Admin Bulk Download Toolbar directly inside Player List Table -->
+    <div class="tpl-studio-toolbar no-print" style="margin-bottom: 1.1rem;">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 1rem;">
+        <label class="tpl-check-label">
+          <input type="checkbox" id="selectAllCards" checked>
+          <span>Select All (<span id="selectedCount">{{ filtered_count }}</span> / {{ filtered_count }})</span>
+        </label>
+        <label class="tpl-check-label" title="Organize ZIP into position folders like GK/, CF/, CB/">
+          <input type="checkbox" id="groupByPosition">
+          <span>Group ZIP by Position</span>
+        </label>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 0.6rem;">
+        <button type="button"
+                id="downloadAllZipBtn"
+                class="tpl-btn tpl-btn-gold tpl-btn-sm"
+                onclick="downloadBulkTPLCards(false)">
+          <i class="fa-solid fa-file-zipper"></i> Bulk Download ALL ({{ filtered_count }} ZIP)
+        </button>
+        <button type="button"
+                id="downloadSelectedZipBtn"
+                class="tpl-btn tpl-btn-blue tpl-btn-sm"
+                onclick="downloadBulkTPLCards(true)">
+          <i class="fa-solid fa-check-double"></i> Download Selected (ZIP)
+        </button>
+        <a href="{% url 'tpl_admin_cards' %}{% if selected_area or selected_position or q %}?q={{ q|urlencode }}&area={{ selected_area|urlencode }}&position={{ selected_position|urlencode }}{% endif %}" class="tpl-btn tpl-btn-ghost tpl-btn-sm">
+          <i class="fa-solid fa-print"></i> Card Studio / PDF
+        </a>
+      </div>
+    </div>
+
+    <div class="tpl-progress-bar no-print" id="bulkProgress">
+      <div class="mono" id="bulkProgressText" style="font-size: 0.82rem; color: var(--gold);">Preparing player cards...</div>
+      <div class="tpl-progress-track">
+        <div class="tpl-progress-fill" id="bulkProgressFill"></div>
+      </div>
+    </div>
+  {% endif %}
+
   <!-- Players Table -->
   <div class="tpl-table-wrap">
     <div class="tpl-table-scroll">
       <table class="tpl-table">
         <thead>
           <tr>
+            {% if user.is_authenticated and user.is_staff %}
+              <th style="width: 42px;">Sel</th>
+            {% endif %}
             <th># / Code</th>
             <th>പേര് (Player)</th>
             <th>ഏരിയ (Area)</th>
@@ -108,7 +152,22 @@
         </thead>
         <tbody>
           {% for player in players %}
-            <tr>
+            <tr class="tpl-bulk-row"
+                data-code="{{ player.player_code }}"
+                data-name="{{ player.name }}"
+                data-area="{{ player.get_area_display }}"
+                data-position="{{ player.position }}"
+                data-position-label="{{ player.get_position_display }}"
+                data-position-group="{{ player.position_group }}"
+                data-dob="{{ player.dob|date:'d M Y' }}{% if player.age %} ({{ player.age }}y){% endif %}"
+                data-membership="{{ player.membership_number }}"
+                data-photo="{% if player.photo %}{{ player.photo.url }}{% endif %}"
+                data-crest="{% static 'united_logo_b.png' %}">
+              {% if user.is_authenticated and user.is_staff %}
+                <td>
+                  <input type="checkbox" class="tpl-card-select" checked style="width: 17px; height: 17px; accent-color: var(--gold); cursor: pointer;">
+                </td>
+              {% endif %}
               <td>
                 <div class="mono" style="color: var(--gold); font-weight: 700;">{{ player.player_code }}</div>
                 <div class="mono" style="font-size: 0.7rem; color: var(--muted);">#{{ forloop.counter }}</div>
@@ -177,7 +236,7 @@
             </tr>
           {% empty %}
             <tr>
-              <td colspan="7" style="text-align: center; padding: 3rem 1rem; color: var(--muted);">
+              <td colspan="{% if user.is_authenticated and user.is_staff %}8{% else %}7{% endif %}" style="text-align: center; padding: 3rem 1rem; color: var(--muted);">
                 <i class="fa-solid fa-futbol" style="font-size: 2rem; margin-bottom: 0.75rem; color: var(--gold); display: block;"></i>
                 No players registered matching your filter yet.
                 <div style="margin-top: 1rem;">
